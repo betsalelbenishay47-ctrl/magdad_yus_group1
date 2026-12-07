@@ -91,8 +91,6 @@ def detect_compuet_and_his_angle():
                     fontScale = 1
                     color = (255, 0, 0)
                     thickness = 2
-                if cls == 63:
-                    break
 
         cv2.imshow('Webcam', img)
         if cv2.waitKey(1) == ord('q'):

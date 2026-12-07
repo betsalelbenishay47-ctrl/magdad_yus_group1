@@ -24,7 +24,6 @@ def mask_black(image):
     return mask
 
 def detect_usb_entier(image):
-    image = image[250:600 , ]
     gradient_magnitude = mask_black(image)
 
     contours, _ = cv2.findContours(gradient_magnitude, cv2.RETR_TREE,
@@ -51,6 +50,9 @@ def detect_usb_entier(image):
             if (len(approx) >= 3) and (len(approx) <= 13):
                 cv2.drawContours(image, [approx], 0, (0, 0, 255), 10)
                 print("x")
+
+
+
                 cv2.circle(image, (x_min, y_min), radius=3, color=(0, 255, 0), thickness=4)
                 print("x")
 
