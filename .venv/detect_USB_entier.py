@@ -22,6 +22,44 @@ def mask_black(image):
 
 
     return mask
+def detect_high_of_type_c_entier(image):
+    gradient_magnitude = mask_black(image)
+
+    contours, _ = cv2.findContours(gradient_magnitude, cv2.RETR_TREE,
+                                   cv2.CHAIN_APPROX_SIMPLE)
+
+    y_min = 400
+    x_min_y = 0
+    y_max = 0
+    x_max_y = 0
+
+    for cnt in contours:
+        area = cv2.contourArea(cnt)
+
+        # Shortlisting the regions based on there area.
+        if area > 1000:
+            approx = cv2.approxPolyDP(cnt,
+                                      0.009 * cv2.arcLength(cnt, True), True)
+            print(approx)
+            for point in approx:
+                if point[0][1] <= y_min:
+                    x_min_y = point[0][0]
+                    y_min = point[0][1]
+                if point[0][1] > y_max:
+                    y_max = point[0][1]
+                    x_max_y = point[0][0]
+
+            # Checking if the no. of sides of the selected region is 7.
+            if (len(approx) >= 3) and (len(approx) <= 13):
+                cv2.drawContours(image, [approx], 0, (0, 0, 255), 10)
+
+    cv2.circle(image, (x_max_y, y_max), radius=3, color=(0, 255, 255), thickness=4)
+    cv2.circle(image, (x_min_y, y_min), radius=3, color=(0, 255, 255), thickness=4)
+
+    # Display result
+    cv2.imshow("max and min high", image)
+    cv2.waitKey(0)
+    return y_min, x_max_y
 
 def detect_usb_entier(image):
     gradient_magnitude = mask_black(image)
@@ -95,4 +133,5 @@ def virtual_machine():
     print(x)
     cv2.imshow("Virtual Machine", image2[:,int(100 + 0.1 * x/ change_rate) :int(500 +0.1* x/ change_rate)])
     cv2.waitKey(0)
-virtual_machine()
+
+detect_high_of_type_c_entier(image1)
