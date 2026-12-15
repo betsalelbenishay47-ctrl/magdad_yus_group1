@@ -56,7 +56,7 @@ def password(image,model,prosecessor):
     pixel_values = processor(image, return_tensors="pt").pixel_values    
     return_dict = model.generate(pixel_values, output_scores=True, return_dict_in_generate=True, max_length = 20,num_beams=4)    
     ids, scores = return_dict['sequences'], return_dict['sequences_scores']
-    generated_text = processor.batch_decode(ids, skip_special_tokens=True)[0]
+נת    generated_text = processor.batch_decode(ids, skip_special_tokens=True)[0]
 
     
     print("elapsed time:", (timeit.timeit()-start))
