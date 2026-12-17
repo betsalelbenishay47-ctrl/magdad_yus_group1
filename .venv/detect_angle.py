@@ -63,8 +63,8 @@ def detect_line(img):
     high_threshold = 150
     blur_gray = cv2.GaussianBlur(gradient_magnitude, (kernel_size, kernel_size), 0)
     edges = cv2.Canny(blur_gray, low_threshold, high_threshold)
-    cv2.imshow("Edge Detection", edges)
-    cv2.waitKey(1)
+    #cv2.imshow("Edge Detection", edges)
+    #cv2.waitKey(1)
 
     rho = 1 # distance resolution in pixels of the Hough grid
     theta = np.pi / 180  # angular resolution in radians of the Hough grid
@@ -220,7 +220,7 @@ def detect_corners(img):
     except:
         pass
     
-    cv2.imshow('edges', edges)
+    #cv2.imshow('edges', edges)
     gray = blur_gray
     gray = np.float32(gray)
     corners = cv2.goodFeaturesToTrack(
@@ -290,7 +290,7 @@ def detect_up_corner_computer(img):
         cv2.line(up_edge_suspect, (max_length_line[0], max_length_line[1]),(max_length_line[2], max_length_line[3]), (0, 255, 0), 2)
         print("x")
         print((max_length_line[3] - max_length_line[1])/(max_length_line[0]-max_length_line[2]))
-        WE_WANT_SEE_WAY = True
+        WE_WANT_SEE_WAY = False
         if WE_WANT_SEE_WAY:
             cv2.imshow("Image", img)
             cv2.imshow("Mask", up_edge_suspect)
