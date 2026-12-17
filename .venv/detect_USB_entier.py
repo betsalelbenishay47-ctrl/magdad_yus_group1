@@ -37,10 +37,9 @@ def detect_high_of_type_c_entier(image):
         area = cv2.contourArea(cnt)
 
         # Shortlisting the regions based on there area.
-        if area > 1000:
+        if area > 10000:
             approx = cv2.approxPolyDP(cnt,
                                       0.009 * cv2.arcLength(cnt, True), True)
-            print(approx)
             for point in approx:
                 if point[0][1] <= y_min:
                     x_min_y = point[0][0]
@@ -59,7 +58,7 @@ def detect_high_of_type_c_entier(image):
     # Display result
     cv2.imshow("max and min high", image)
     cv2.waitKey(0)
-    return y_min, x_max_y
+    return y_max - y_min
 
 def detect_usb_entier(image):
     gradient_magnitude = mask_black(image)
@@ -73,26 +72,22 @@ def detect_usb_entier(image):
         area = cv2.contourArea(cnt)
 
         # Shortlisting the regions based on there area.
-        if area > 1000:
+        if area > 10000:
             approx = cv2.approxPolyDP(cnt,
                                       0.009 * cv2.arcLength(cnt, True), True)
-            print(approx)
             for point in approx:
                 if point[0][0] > x_min:
                     x_min = point[0][0]
                     y_min = point[0][1]
-                    print("x")
 
 
             # Checking if the no. of sides of the selected region is 7.
             if (len(approx) >= 3) and (len(approx) <= 13):
                 cv2.drawContours(image, [approx], 0, (0, 0, 255), 10)
-                print("x")
 
 
 
                 cv2.circle(image, (x_min, y_min), radius=3, color=(0, 255, 0), thickness=4)
-                print("x")
 
     # Display result
     cv2.circle(image1, (x_min, y_min), radius=1, color=(0, 255, 0), thickness=3)
@@ -112,8 +107,8 @@ def distance_between_image(image1, image2):
 
 
 
-image1 = cv2.imread("222.png")
-image2 = cv2.imread("262.png")
+image1 = cv2.imread("T_C_25.png")
+image2 = cv2.imread("T_C_25.png")
 cv2.imshow("Sobel Edge Detection", image1)
 cv2.waitKey(0)
 
@@ -123,15 +118,26 @@ change_rate = 6.5/ 410
 
 def distance_to_move_mm(image1, image2):
     if detect_usb_entier(image2)[0] > 630:
-        print(detect_usb_entier(image2)[0])
         return 20
     return - change_rate * distance_between_image(image1, image2)
 
 
 def virtual_machine():
     x = distance_to_move_mm(image1, image2[:,100:500])
-    print(x)
     cv2.imshow("Virtual Machine", image2[:,int(100 + 0.1 * x/ change_rate) :int(500 +0.1* x/ change_rate)])
     cv2.waitKey(0)
 
-detect_high_of_type_c_entier(image1)
+x = detect_usb_entier(image1[0:300,:])
+print(x[0],x[1])
+print(detect_high_of_type_c_entier(image2[0:300,:]))
+
+"""
+סדר הפעולות להתחלת ניסויים: 
+1. לחבר את עצמנו לרסברי ולפתוח עמוד חדש עם הקוד שנועד למצוא את הנקודות.
+2. לכייל את הקוד במידת הצורך. 
+3. ליצור טבלה מסודרת של מרחק הגבוה והנקודה בה נמצאת הimage 0. 
+4. לנסות לראות האם זה משהו שאפשר לכייל אנליטית ולא רק ע"י ניסוי וטעייה.
+5. להטמיע בתוך הקוד הכללי.
+6. לערוך בדיקות.
+
+"""
