@@ -1,4 +1,48 @@
 import numpy as np
+from detect_angle import *
+
+def check_if_pixel_is_black(pixel):
+    if pixel[0] < 50 and pixel[1] < 50 and pixel[2] < 50:
+        return True
+    else:
+        return False
+
+
+def pass_only_black_color(img):
+    image = np.copy(img)
+
+    # Convert Image to Image HSV
+    hsv = cv2.cvtColor(image, cv2.COLOR_BGR2HSV)
+
+    # Defining lower and upper bound HSV values
+    lower = np.array([0, 0, 0])
+    upper = np.array([360,255,80])
+    # Get green color
+    green = np.uint8([[[255, 0, 0]]])
+
+
+    # Defining mask for detecting color
+    mask = cv2.inRange(hsv, lower, upper)
+    cv2.imshow("mask", mask)
+    # Display Image and Mask
+
+    return mask
+
+def detect_front(image):
+    image_filter = pass_only_black_color(image)
+    contours, _ = cv2.findContours(image_filter, cv2.RETR_TREE,
+                                   cv2.CHAIN_APPROX_SIMPLE)
+
+    for cnt in contours:
+        area = cv2.contourArea(cnt)
+
+        # Shortlisting the regions based on there area.
+        if area > 1000:
+            return True
+
+    return False
+
+
 class Laptop():
     def __init__(self,x, y, x1_rect, x2_rect ,image = [], r=0, theta=0, is_front=True):
         self.x = x
