@@ -5,30 +5,13 @@ import numpy as np
 import time
 import sys
 import math
-import RPi.GPIO as GPIO
-from time import sleep
+import cv2
 
-from hidpi import Keyboard, Mouse
-from hidpi.keyboard_keys import *
-from hidpi.mouse_buttons import *
-from stepper import Stepper
-
-SPEED = 2
-
-def move_angle(angle):
-    motorL = Stepper(2048, 26, 16, 20, 21)
-    motorL.set_speed(SPEED)
-    #await motorL.s
-    motorL.step(int(angle / 1.8)*1.02)
-    motorL.stop()
-
-
-def step(steps):
-    motorL = Stepper(2048, 26, 16, 20, 21)
-    motorL.set_speed(SPEED)
-    #await motorL.s
-    motorL.step(steps)
-    motorL.stop()
+import Laptop
+import detect_angle
+import laptop_angles
+#import radar
+#import move_matal
 
 frame_x_size=1024 #in pixals
 frame_y_size=768 #not the true numbers
@@ -99,7 +82,7 @@ def get_computers_mapping():
 
     return dis_angle_vec
 
-dis_angle_vector=get_num_of_computers()
+#dis_angle_vector=get_num_of_computers()
 
 def move_to_first_computer(vec):
     turn_car(vec[0][1]) #the second entry (angle) of the first computer
@@ -186,6 +169,16 @@ def move_car_to_comper(n, dis_angle_comp_vector):
         move_car_to_comper(n, dis_angle_comp_vector) #in recursion so that if i see more computers
         return 0
 
-
 if __name__ == '__main__':
-        step(float(sys.argv[1]))
+    #step(float(sys.argv[1]))
+    N=120
+    delta = 360//N
+    theta = list(range(0, N, delta))
+    r=[]
+    list_of_laptop = []
+    cap = cv2.VideoCapture(0)
+    cap.set(3,640)
+    cap.set(4,480)
+    success, img = cap.read()
+    list_of_laptop = laptop_angles.initial_list_laptop(img, list_of_laptop, 40, 0)
+    print(list_of_laptop[0].r)

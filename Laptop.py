@@ -2,7 +2,7 @@ import numpy as np
 from detect_angle import *
 
 def check_if_pixel_is_black(pixel):
-    if pixel[0] < 50 and pixel[1] < 50 and pixel[2] < 50:
+    if pixel[0] < 80 and pixel[1] < 80 and pixel[2] < 80:
         return True
     else:
         return False
@@ -83,7 +83,11 @@ class Laptop():
         self.theta = theta
 
     def set_is_front(self, is_front):
-        self.is_front = is_front
+        is_center_of_computer = False
+        if check_if_pixel_is_black(self.img[y][x]):
+            is_center_of_computer = True
+        if is_center_of_computer:
+            self.is_front = is_front
 
 
 def is_it_new_laptop(img, list_laptops, x, y, x1_rect, x2_rect, r, theta):
@@ -92,7 +96,7 @@ def is_it_new_laptop(img, list_laptops, x, y, x1_rect, x2_rect, r, theta):
             laptop.set_cordinates(x, y)
 
             # check if the center is in center of picture
-            error = 20
+            error = 300
             if x < len(img) / 2 + error and x > len(img) / 2 - error:
                 laptop.set_real_cordinates(r, theta)
                 #check if we are at front
