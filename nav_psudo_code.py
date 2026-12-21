@@ -176,7 +176,7 @@ if __name__ == '__main__':
     theta = list(range(0, N, delta))
     r=[]
     list_of_laptop = []
-    cap = cv2.VideoCapture("200_cm_3_laptop.mp4")
+    cap = cv2.VideoCapture(0)
     cap.set(3, 640)
     cap.set(4, 480)
     while True:
@@ -185,5 +185,7 @@ if __name__ == '__main__':
         cv2.imshow(",", img)
         if cv2.waitKey(1) == ord('q'):
             print(list_of_laptop)
-        print(list_of_laptop[0].r)
-        cv2.imshow("work", img)
+        try:
+            print(list_of_laptop[0].r)
+        except:
+            pass
