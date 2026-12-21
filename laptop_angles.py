@@ -150,8 +150,6 @@ def initial_list_laptop(img, list_of_laptop, r=0, theta=0):
         old_list_laptop = []
 
     print("number of laptops at room --->", len(list_of_last_recent_laptop))
-    cv2.imshow(",",img)
-    cv2.waitKey(0)
 
 
     return list_of_laptop
@@ -163,6 +161,3 @@ def laptop_angles(img, list_of_laptop, r=0, theta=0):
     except:
         return list_of_laptop
     return list_of_laptop
-
-
-

@@ -177,8 +177,15 @@ if __name__ == '__main__':
     r=[]
     list_of_laptop = []
     cap = cv2.VideoCapture(0)
-    cap.set(3,640)
-    cap.set(4,480)
-    success, img = cap.read()
-    list_of_laptop = laptop_angles.initial_list_laptop(img, list_of_laptop, 40, 0)
-    print(list_of_laptop[0].r)
+    cap.set(3, 640)
+    cap.set(4, 480)
+    while True:
+        success, img = cap.read()
+        list_of_laptop = laptop_angles.initial_list_laptop(img, list_of_laptop, 40, 0)
+        cv2.imshow(",", img)
+        if cv2.waitKey(1) == ord('q'):
+            print(list_of_laptop)
+        try:
+            print(list_of_laptop[0].r)
+        except:
+            pass
