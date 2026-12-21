@@ -92,8 +92,8 @@ def is_it_new_laptop(img, list_laptops, x, y, x1_rect, x2_rect, r, theta):
             laptop.set_cordinates(x, y)
 
             # check if the center is in center of picture
-            error = 20
-            if x < len(img) / 2 + error and x > len(img) / 2 - error:
+            error = 100
+            if x < len(img[0]) / 2 + error and x > len(img[0]) / 2 - error:
                 laptop.set_real_cordinates(r, theta)
                 #check if we are at front
                 laptop.set_is_front(detect_front(img[:, x1_rect:x2_rect]))
