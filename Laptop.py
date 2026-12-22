@@ -85,6 +85,10 @@ class Laptop():
     def set_is_front(self, is_front):
         self.is_front = is_front
 
+    def how_much_angle_move(self):
+        theta_for_pixel = 0.01
+        return theta_for_pixel * (self.x - len(self.image[0]))
+
 
 def is_it_new_laptop(img, list_laptops, x, y, x1_rect, x2_rect, r, theta):
     for laptop in list_laptops:
@@ -92,7 +96,7 @@ def is_it_new_laptop(img, list_laptops, x, y, x1_rect, x2_rect, r, theta):
             laptop.set_cordinates(x, y)
 
             # check if the center is in center of picture
-            error = 100
+            error = 50
             if x < len(img[0]) / 2 + error and x > len(img[0]) / 2 - error:
                 laptop.set_real_cordinates(r, theta)
                 #check if we are at front
