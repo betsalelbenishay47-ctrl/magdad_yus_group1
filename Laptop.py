@@ -87,6 +87,7 @@ class Laptop():
 
     def how_much_angle_move(self):
         theta_for_pixel = 0.01
+        #print(self.x - len(self.image[0]))
         return theta_for_pixel * (self.x - len(self.image[0]))
 
 
