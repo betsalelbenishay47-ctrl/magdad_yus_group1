@@ -72,6 +72,10 @@ class Laptop():
         self.x = x
         self.y = y
 
+    def set_coordinate_by_image(self, x, y):
+        self.x = x
+        self.y = y
+
     def set_rect(self, x1_rect, x2_rect):
         self.x1_rect = x1_rect
         self.x2_rect = x2_rect
@@ -86,9 +90,11 @@ class Laptop():
         self.is_front = is_front
 
     def how_much_angle_move(self):
-        theta_for_pixel = 0.01
-        #print(self.x - len(self.image[0]))
+        theta_for_pixel = 1
         return theta_for_pixel * (self.x - len(self.image[0]))
+
+    def set_image(self, image):
+        self.image = image
 
 
 def is_it_new_laptop(img, list_laptops, x, y, x1_rect, x2_rect, r, theta):

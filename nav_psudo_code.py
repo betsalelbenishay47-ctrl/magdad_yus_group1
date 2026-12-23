@@ -2,6 +2,7 @@ from operator import truediv
 
 import numpy as np
 
+from ultralytics import YOLO
 import time
 import sys
 import math
@@ -10,182 +11,312 @@ import cv2
 import Laptop
 import detect_angle
 import laptop_angles
-#import radar
-#import move_matal
 
-frame_x_size=1024 #in pixals
-frame_y_size=768 #not the true numbers
-safty_range_for_pixals=20
-dis_angle_vec=[]
-safty_distance=20 #in cm
-camera_angle=0 #the angle of the camera relative to the car moving direction
-dis_max_error=2
-angle_per_pixal=0.1 #needs to be calculated might not be linear
-car_x_val=0
-car_y_val=0
-car_angle=0
-total_num_of_computers=0 #needs to add this
+import move_matal
+from nav_2_psuedo_code import rotate_car_large_angles
+
+frame_x_size = 1024  # in pixals
+frame_y_size = 768  # not the true numbers
+safty_range_for_pixals = 20
+dis_angle_vec = []
+safty_distance = 20  # in cm
+camera_angle = 0  # the angle of the camera relative to the car moving direction
+dis_max_error = 2
+angle_per_pixal = 0.1  # needs to be calculated might not be linear
+car_x_val = 0
+car_y_val = 0
+car_angle = 0
+total_num_of_computers = 0  # needs to add this
+
+
 def take_distance_messurment():
-    #take a messurment of the distance using the laser rangefinder
+    # take a messurment of the distance using the laser rangefinder
     return dis
 
+
 def get_comp(photo):
-    #the picture goes to the code that betzalel wrote and it gives the compter
-    photo=get_photo()
-    #comp the list is using betzalels code
-    return comp #a list of the comupter objects as a tuple of (x, y)
-    #i want the code to be able to iterate, so that the cordinate in the 1 entry will always be the same computer
+    # the picture goes to the code that betzalel wrote and it gives the compter
+    photo = get_photo()
+    # comp the list is using betzalels code
+    return comp  # a list of the comupter objects as a tuple of (x, y)
+    # i want the code to be able to iterate, so that the cordinate in the 1 entry will always be the same computer
+
 
 def get_photo():
-    #gets a photo from the camera
+    # gets a photo from the camera
     return photo
 
+
 def detectes_front(photo):
-    #betsalel wrote it, return true if the front (screen) of the computer is facing the camera and false if not
+    # betsalel wrote it, return true if the front (screen) of the computer is facing the camera and false if not
     return bool_val
+
 
 def get_num_of_computers(photo):
     return len(get_comp(photo))
 
+
 def turn_camera(angle):
-    #turns the camera by angle degrees
-    #does the turning in jumps of 10 deg so that the code that betzalel does will be able to destinguish it from the existing computers
-    camera_angle+=angle
-    #i need to check why this doesnt work, the function should be ble to see whats in the glpbal scope
+    # turns the camera by angle degrees
+    # does the turning in jumps of 10 deg so that the code that betzalel does will be able to destinguish it from the existing computers
+    camera_angle += angle
+    # i need to check why this doesnt work, the function should be ble to see whats in the glpbal scope
     return 0
+
 
 def turn_car(angle):
-    #turns the car by angle degrees
-    #need to make sure that turning the car wont change the distance that much, mainly by putting the camera in the stationary point
-    car_angle+=angle
+    # turns the car by angle degrees
+    # need to make sure that turning the car wont change the distance that much, mainly by putting the camera in the stationary point
+    car_angle += angle
     return 0
+
 
 def move(x):
-    #drives x cm forward
-    car_x_val+=x*np.cos(car_angle)
-    car_y_val+=x*np.sin(car_angle)
+    # drives x cm forward
+    car_x_val += x * np.cos(car_angle)
+    car_y_val += x * np.sin(car_angle)
 
     return 0
 
-def get_computers_mapping():
-    num_of_computers=get_num_of_computers()
-    photo=get_photo()
-    loc=get_comp(photo)
-    for i in range(num_of_computers):
-        while(abs(loc[i]-frame_x_size/2)>safty_range_for_pixals):
-            turn_camera((loc[i]-frame_x_size/2)*angle_per_pixal) #might be minus that
-            photo=get_photo()
-            loc=get_comp(photo)
-            dis=take_distance_messurment()
-            dis_angle_vec.append((dis, camera_angle))
 
+def get_computers_mapping():
+    num_of_computers = get_num_of_computers()
+    photo = get_photo()
+    loc = get_comp(photo)
+    for i in range(num_of_computers):
+        while (abs(loc[i] - frame_x_size / 2) > safty_range_for_pixals):
+            turn_camera((loc[i] - frame_x_size / 2) * angle_per_pixal)  # might be minus that
+            photo = get_photo()
+            loc = get_comp(photo)
+            dis = take_distance_messurment()
+            dis_angle_vec.append((dis, camera_angle))
 
     return dis_angle_vec
 
-#dis_angle_vector=get_num_of_computers()
+
+# dis_angle_vector=get_num_of_computers()
 
 def move_to_first_computer(vec):
-    turn_car(vec[0][1]) #the second entry (angle) of the first computer
-    move(vec[0][0]-safty_distance)
-    vec=get_comp()
-    while abs(vec[0][0]-frame_x_size/2) > safty_range_for_pixals:
-        turn_camera((vec[0][0]-frame_x_size/2)*angle_per_pixal) #might be minus that
-    if abs(take_distance_messurment()-safty_distance)<dis_max_error:
+    turn_car(vec[0][1])  # the second entry (angle) of the first computer
+    move(vec[0][0] - safty_distance)
+    vec = get_comp()
+    while abs(vec[0][0] - frame_x_size / 2) > safty_range_for_pixals:
+        turn_camera((vec[0][0] - frame_x_size / 2) * angle_per_pixal)  # might be minus that
+    if abs(take_distance_messurment() - safty_distance) < dis_max_error:
         return True
 
     return False
 
-def go_to_loc(x, y, safe_dis):
-    safty=0
-    if safe_dis:
-        safty=safty_distance
 
-    m=(y-car_y_val)/(x-car_x_val)
-    theta=np.atan(m)*180/np.pi #might need to use the atan better because
-    dis=np.sqrt((x-car_x_val)**2+(y-car_y_val)**2)
+def go_to_loc(x, y, safe_dis):
+    safty = 0
+    if safe_dis:
+        safty = safty_distance
+
+    m = (y - car_y_val) / (x - car_x_val)
+    theta = np.atan(m) * 180 / np.pi  # might need to use the atan better because
+    dis = np.sqrt((x - car_x_val) ** 2 + (y - car_y_val) ** 2)
     turn_car(theta)
-    move(dis-safty)
+    move(dis - safty)
     return 0
+
 
 def see_if_there_is_a_computer_there(x, y):
     m = (y - car_y_val) / (x - car_x_val)
     theta = np.atan(m) * 180 / np.pi  # might need to use the atan better because
-    turn_camera(theta-car_angle-camera_angle)#needed to get the relative angle out of the absolute angle, might be a minus sign there
-    vec=get_comp()
-    a=0
+    turn_camera(
+        theta - car_angle - camera_angle)  # needed to get the relative angle out of the absolute angle, might be a minus sign there
+    vec = get_comp()
+    a = 0
     for i in vec:
-        if abs(i[0]-frame_x_size/2) < safty_range_for_pixals:
-            a=1
-    if a==1:
+        if abs(i[0] - frame_x_size / 2) < safty_range_for_pixals:
+            a = 1
+    if a == 1:
         return True
     else:
         return False
 
+
 def move_car_to_comper(n, dis_angle_comp_vector):
     target_comp_dis, target_comp_angle = dis_angle_comp_vector[n]
-    target_comp_x=target_comp_dis*np.cos(target_comp_angle*np.pi/180)
-    target_comp_y=target_comp_dis*np.sin(target_comp_angle*np.pi/180)
-    m=(target_comp_y-car_y_val)/(target_comp_x-car_x_val)
-    #relative_angle=np.atan(m)*180/np.pi  #might need a better atan
-    #turn_camera((relative_angle-camera_angle-car_angle)*np.pi/180)
-    b=car_y_val-m*car_x_val
-    a=0
-    sgn_x=np.sign(target_comp_x-car_x_val)
-    sgn_y=np.sign(target_comp_y-car_y_val)
-    x=0
-    y=0
+    target_comp_x = target_comp_dis * np.cos(target_comp_angle * np.pi / 180)
+    target_comp_y = target_comp_dis * np.sin(target_comp_angle * np.pi / 180)
+    m = (target_comp_y - car_y_val) / (target_comp_x - car_x_val)
+    # relative_angle=np.atan(m)*180/np.pi  #might need a better atan
+    # turn_camera((relative_angle-camera_angle-car_angle)*np.pi/180)
+    b = car_y_val - m * car_x_val
+    a = 0
+    sgn_x = np.sign(target_comp_x - car_x_val)
+    sgn_y = np.sign(target_comp_y - car_y_val)
+    x = 0
+    y = 0
     for i in range(total_num_of_computers):
-        if i!=n:
+        if i != n:
             dis = dis_angle_comp_vector[i][0]
             angle = dis_angle_comp_vector[i][1]
             x = dis * np.cos(angle * np.pi / 180)
             y = dis * np.sin(angle * np.pi / 180)
             d = abs(m * x - y + b) / np.sqrt(m ** 2 + 1)
 
-            if (((sgn_x==1) and (x>car_x_val)) or ((sgn_x==-1) and (x<car_x_val))) and (((sgn_y==1) and (y>car_y_val)) or ((sgn_y==-1) and (y<car_y_val))): #this checks if the abstracting object is in the right range (might be important for objects that are not in the range as a whole but a part of them is
-                if d<safty_distance:
-                    a=1
+            if (((sgn_x == 1) and (x > car_x_val)) or ((sgn_x == -1) and (x < car_x_val))) and (
+                    ((sgn_y == 1) and (y > car_y_val)) or ((sgn_y == -1) and (
+                    y < car_y_val))):  # this checks if the abstracting object is in the right range (might be important for objects that are not in the range as a whole but a part of them is
+                if d < safty_distance:
+                    a = 1
                     break
-    if a==0:
-        turn_car(target_comp_angle-car_angle) #might be minus that
+    if a == 0:
+        turn_car(target_comp_angle - car_angle)  # might be minus that
         turn_camera(-camera_angle)
-        how_much_to_drive=take_distance_messurment()
-        move(how_much_to_drive-safty_distance)
+        how_much_to_drive = take_distance_messurment()
+        move(how_much_to_drive - safty_distance)
         return 0
-    if a==1:
-        turn_car(target_comp_angle-car_angle)  #might be minus that
-        x_safty=(y+x/m-b)/(m+1/m)
-        y_safty=x_safty*m+b
-        dis_untill_not_safe=np.sqrt((car_x_val-x_safty)**2+(car_y_val-y_safty)**2)
-        move(dis_untill_not_safe-safty_distance) #might need to be not safe dis i dont know the x and y are the courdinates of the point when the hight meets the line
-        turn_car(90*np.sign(m*x-y+b)) #might be minus that
+    if a == 1:
+        turn_car(target_comp_angle - car_angle)  # might be minus that
+        x_safty = (y + x / m - b) / (m + 1 / m)
+        y_safty = x_safty * m + b
+        dis_untill_not_safe = np.sqrt((car_x_val - x_safty) ** 2 + (car_y_val - y_safty) ** 2)
+        move(
+            dis_untill_not_safe - safty_distance)  # might need to be not safe dis i dont know the x and y are the courdinates of the point when the hight meets the line
+        turn_car(90 * np.sign(m * x - y + b))  # might be minus that
         move(safty_distance)
-        turn_car(-90*np.sign(m*x-y+b)) #might be minus that
-        move(2*safty_distance)
-        turn_car(-90*np.sign(m*x-y+b)) #might be minus that
+        turn_car(-90 * np.sign(m * x - y + b))  # might be minus that
+        move(2 * safty_distance)
+        turn_car(-90 * np.sign(m * x - y + b))  # might be minus that
         move(safty_distance)
-        turn_car(90*np.sign(m*x-y+b)) #might be minus that
+        turn_car(90 * np.sign(m * x - y + b))  # might be minus that
 
-        move_car_to_comper(n, dis_angle_comp_vector) #in recursion so that if i see more computers
+        move_car_to_comper(n, dis_angle_comp_vector)  # in recursion so that if i see more computers
         return 0
 
-if __name__ == '__main__':
-    #step(float(sys.argv[1]))
-    N=120
-    delta = 360//N
+def scan():
+
+    # Ilayee addition
+    matal_stepper = move_matal.MatalStepper()  # Matal class
+
+    # radar.measure_start(3)  # 0 = Unchanged
+    # 1 = Short Range
+    # 2 = Medium Range
+    # 3 = Long Range
+    radar.gamemode(0)  # Long range
+
+    # step(float(sys.argv[1]))
+    N = 120
+    delta = 360 // N
     theta = list(range(0, N, delta))
-    r=[]
+    r = None
+    theta = 0
     list_of_laptop = []
     cap = cv2.VideoCapture(0)
     cap.set(3, 640)
     cap.set(4, 480)
     while True:
+        import radar_new as radar
+        from radar_new import measure, measure_start, measure_stop
+        # Ilayee
+        r = measure()
+        if r == None:
+            r = 0
+        theta = matal_stepper.get_theta()  # Get current theta, initial was 0
+        print(f'Dist: {r}, Theta: {theta}')
         success, img = cap.read()
-        list_of_laptop = laptop_angles.initial_list_laptop(img, list_of_laptop, 40, 0)
+        list_of_laptop = laptop_angles.initial_list_laptop(img, list_of_laptop, r, theta)
         cv2.imshow(",", img)
         if cv2.waitKey(1) == ord('q'):
             print(list_of_laptop)
         try:
-            print(list_of_laptop[0].r)
+            for l in list_of_laptop:
+                print("r=", l.r)
+                print("theta=", l.theta)
         except:
             pass
+        # Ilayeee
+        # move the stepper and after it adapt the theta angle, 0.9 * 6 deg
+        matal_stepper.step(4)  # Each step is 0.9 degree
+        if theta > 360:
+            break
+    # Ilayee
+    radar.measure_stop()
+    filter_list_of_laptop = []
+    for laptop in list_of_laptop:
+        if laptop.r != 0:
+            filter_list_of_laptop.append(laptop)
+    return filter_list_of_laptop
+
+def move_front(d):
+    """the function advance the laptop d cm"""
+    pass
+
+
+
+def center_of_laptop(img):
+    model = YOLO("yolo26n.pt")
+
+    # object classes
+    classNames = ["laptop"
+                  ]
+
+    # success, img = cap.read()
+    results = model(img, stream=True)
+    list_of_center =[(0,0)]
+
+    # coordinates
+    for re in results:
+
+        boxes = re.boxes
+
+        for box in boxes:
+            # bounding box
+            cls = int(box.cls[0])
+            if cls == 63 or cls == 72 or cls == 62:
+                x1, y1, x2, y2 = box.xyxy[0]
+                x1, y1, x2, y2 = int(x1), int(y1), int(x2), int(y2)  # convert to int values
+                list_of_center.append((int((x1+x2)/2),int((y1+y2)/2)))
+    min_dis = 10000
+    min_center = (0,0)
+    for center in list_of_center:
+        distance_from_center = abs(center[0] - len(img[0]))
+        if distance_from_center < min_dis:
+            min_center = center
+    return min_center
+
+
+def navigate(laptop, list_of_laptop):
+    ###### put the computer in the middle of the image#####
+    rotate_car_large_angles(laptop.theta)
+
+    ###### move to laptop 60 cm ######
+    r = measure()
+    if r == None:
+        r = 0
+    cap = cv2.VideoCapture(0)
+    cap.set(3, 640)
+    cap.set(4, 480)
+    while r > 60 or r != 0:
+        success, img = cap.read()
+        if r == 0:
+            print("error at the matal -check connection")
+            move_front(-1)
+        else:
+            move_front(10)
+            x, y = center_of_laptop(img)
+            laptop.set_cordinates(x, y)
+            THETA_BY_PIXEL = 1
+            rotate_car_large_angles(THETA_BY_PIXEL * laptop.how_much_angle_move())
+    # חסר פה תייחסות מה קורה אם המחשב מלפנים או מאחור מאחור זה פשוטיותר אני חושב שזה תפקיד של ההמשך
+    ###### incirclement ####
+
+
+
+
+def move_to_laptop_x_cm(distance_from_laptop):
+
+if __name__ == '__main__':
+    ####################first section - scan ##########################
+    list_of_laptop_real = scan()
+    print("num of laptops are:", len(list_of_laptop_real))
+
+    ####################navigate to each laptop#######################
+    for laptop in list_of_laptop_real:
+        if navigate(laptop, list_of_laptop_real):
+            break
+    #################### move near to computer########################
