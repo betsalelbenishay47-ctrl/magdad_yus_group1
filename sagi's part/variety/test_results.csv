@@ -1,0 +1,48 @@
+folder,filename,distance,angle,ground_truth,num_squares,max_square_area_pct,raw_words,filtered_words,most_common_2,passes_password,note
+test pics distance,long_front_close.jpg,near,straight,12345678,1,27.42,12345678; 12375678,12345678; 12375678,12345678; 12375678,Yes,
+test pics distance,long_front_far.jpg,far,straight,12345678,3,3.18,pyri; ply; 12345678; 3.45678,pyri; 12345678; 345678,pyri; 12345678,Yes,
+test pics distance,long_front_medium.jpg,medium,straight,12345678,2,9.41,"12345678; 125,",12345678,12345678,Yes,
+test pics distance,long_front_vfar.jpg,far,straight,12345678,1,1.44,12345678; 12345678,12345678; 12345678,12345678,Yes,very far
+test pics distance,long_up_close.jpg,near,above,12345678,0,0.0,,,,No,
+test pics distance,long_up_far.jpg,far,above,12345678,2,2.31,12345678; (112345678,12345678,12345678,Yes,
+test pics distance,long_up_meduim.jpg,medium,above,12345678,0,0.0,,,,No,
+test pics distance,photo_8_2026-11-25_09-55-57.jpg,near,below,12345678,0,0.0,,,,No,
+test pics distance,photo_9_2026-11-25_09-55-57.jpg,medium,below,12345678,0,0.0,,,,No,
+test pics distance,photo_10_2026-11-25_09-55-18.jpg,far,below,12345678,0,0.0,,,,No,
+test pics distance,photo_11_2026-11-25_09-55-57.jpg,near,right,12345678,1,12.53,12345678; LST,12345678,12345678,Yes,
+test pics distance,photo_12_2026-11-25_09-55-57.jpg,medium,right,12345678,1,3.81,12345698; 12/,12345698,12345698,No,
+test pics distance,photo_13_2026-11-25_09-55-57.jpg,far,right,12345678,1,1.91,"12345678; 700,00071",12345678; 70000071,12345678; 70000071,Yes,
+test pics distance,photo_14_2026-11-25_09-55-57.jpg,near,straight,1234,1,16.73,1234; 15.,1234,1234,Yes,
+test pics distance,photo_15_2026-11-25_09-55-57.jpg,medium,straight,1234,2,5.79,jet; your; 1234; 1951,your; 1234; 1951,your; 1234,Yes,
+test pics distance,photo_16_2026-11-25_09-55-57.jpg,far,straight,1234,1,3.22,1834; 1234,1834; 1234,1834; 1234,Yes,
+test pics distance,photo_17_2026-11-25_09-55-57.jpg,near,below,1234,1,10.73,"1234; """,1234,1234,Yes,
+test pics distance,photo_18_2026-11-25_09-55-57.jpg,medium,below,1234,1,3.72,progressory; 1975,progressory; 1975,progressory; 1975,No,
+test pics distance,photo_19_2026-11-25_09-55-18.jpg,far,below,1234,1,1.85,1234; 1957,1234; 1957,1234; 1957,Yes,
+test pics distance,photo_20_2026-11-25_09-55-18.jpg,near,right,1234,1,9.63,1834; lastiers,1834; lastiers,1834; lastiers,No,
+test pics distance,photo_21_2026-11-25_09-55-57.jpg,medium,right,1234,1,2.59,1934; lastiers,1934; lastiers,1934; lastiers,No,
+test pics distance,photo_22_2026-11-25_09-55-18.jpg,far,right,1234,1,1.18,"pressor; """,pressor,pressor,No,
+test pics distance,photo_23_2026-11-25_09-55-18.jpg,near,above,1234,0,0.0,,,,No,
+test pics distance,photo_24_2026-11-25_09-55-18.jpg,medium,above,1234,1,1.36,,,,No,
+test pics distance,photo_25_2026-11-25_09-55-18.jpg,far,above,1234,1,2.46,1234; 1957,1234; 1957,1234; 1957,Yes,
+variety,num_down_right.jpg,medium,straight,394,1,3.87,0; search,search,search,No,text in bottom-right
+variety,photo_2_2026-11-25_12-32-55.jpg,medium,straight,2695,1,5.26,passes; process,passes; process,passes; process,No,small text
+variety,photo_3_2026-11-25_12-32-55.jpg,medium,straight,1079465823,1,3.14,"100,0005325; 107948583",1000005325; 107948583,1000005325; 107948583,No,small long text
+variety,photo_4_2026-11-25_12-32-55.jpg,medium,straight,469,1,4.11,zoetry; 2,zoetry,zoetry,No,sticker rotated ~40 deg
+variety,photo_5_2026-11-25_12-32-55.jpg,medium,straight,klien,1,2.93,ncision; preivers,ncision; preivers,ncision; preivers,No,lowercase letters
+variety,photo_6_2026-11-25_12-32-55.jpg,medium,straight,134,1,3.89,1/349; 13,,,No,3-digit text
+variety,side.jpg,near,straight,123,1,17.05,0; 0,,,No,text on right edge
+camera_pic,WIN_20261125_19_12_56_Pro.jpg,medium,left,1800401239,1,5.58,1800401239; 180040,1800401239; 180040,1800401239; 180040,Yes,slight left + above
+camera_pic,WIN_20261125_19_12_58_Pro.jpg,medium,left,1800401239,1,3.67,1800401239; 800401239,1800401239; 800401239,1800401239; 800401239,Yes,slight left + above
+camera_pic,WIN_20261125_19_13_07_Pro.jpg,medium,straight,1800401239,1,7.2,1800401239; 1800401239,1800401239; 1800401239,1800401239,Yes,slight above
+camera_pic,WIN_20261125_19_13_09_Pro.jpg,medium,straight,1800401239,1,4.99,180040; 1800401239,180040; 1800401239,180040; 1800401239,Yes,slight above
+camera_pic,WIN_20261125_19_13_11_Pro.jpg,medium,straight,1800401239,1,3.69,1800401239; 180040,1800401239; 180040,1800401239; 180040,Yes,slight above
+camera_pic,WIN_20261125_19_13_13_Pro.jpg,medium,right,1800401239,1,2.82,1800401239; 1800401239,1800401239; 1800401239,1800401239,Yes,slight right + above
+camera_pic,cut.jpg,near,straight,32646952,1,91.2,132646952; 32646952,132646952; 32646952,132646952; 32646952,Yes,pre-cropped sticker
+camera_pics_room,WIN_20261125_16_20_08_Pro.jpg,medium,below,32646952,1,2.39,1999; lorettistry,1999; lorettistry,1999; lorettistry,No,tilted + blurred
+camera_pics_room,WIN_20261125_16_20_12_Pro.jpg,medium,straight,32646952,1,2.52,326645952; 32646952,326645952; 32646952,326645952; 32646952,Yes,
+camera_pics_room,WIN_20261125_16_20_14_Pro.jpg,medium,straight,32646952,1,2.43,326645952; 32646952,326645952; 32646952,326645952; 32646952,Yes,
+camera_pics_room,WIN_20261125_16_20_16_Pro.jpg,medium,straight,32646952,1,2.82,326645952; 32646952,326645952; 32646952,326645952; 32646952,Yes,
+camera_pics_room,WIN_20261125_16_20_18_Pro.jpg,medium,below,32646952,1,2.89,"3,00052; 3.00052",300052; 300052,300052,No,low floor angle + roll
+camera_pics_room,WIN_20261125_16_20_20_Pro.jpg,medium,below,32646952,1,3.4,"3264695; 32646952,",3264695; 32646952,3264695; 32646952,Yes,low floor angle + roll
+camera_pics_room,WIN_20261125_16_20_23_Pro.jpg,medium,right,32646952,1,3.34,tsachiasa; 3246952,tsachiasa; 3246952,tsachiasa; 3246952,No,slight right
+camera_pics_room,WIN_20261125_16_20_27_Pro.jpg,medium,above,32646952,1,2.04,,,,No,rolled ~20 deg CW
