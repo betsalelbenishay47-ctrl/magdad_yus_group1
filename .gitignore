@@ -1,0 +1,11 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Editor swap files
+*.swp
+*.swo
+
+# YOLO prediction outputs
+runs/
