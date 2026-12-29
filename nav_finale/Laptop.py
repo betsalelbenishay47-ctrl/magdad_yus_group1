@@ -23,7 +23,7 @@ def pass_only_black_color(img):
 
     # Defining mask for detecting color
     mask = cv2.inRange(hsv, lower, upper)
-    cv2.imshow("mask", mask)
+    #cv2.imshow("mask", mask)
     # Display Image and Mask
 
     return mask
@@ -105,7 +105,10 @@ def is_it_new_laptop(img, list_laptops, x, y, x1_rect, x2_rect, r, theta):
             # check if the center is in center of picture
             error = 50
             if x < len(img[0]) / 2 + error and x > len(img[0]) / 2 - error:
+                print(f'the x value of the computer is {x} and the size is {len(img[0])/2}, the r value is {r} and the theta value is {theta}')
+
                 laptop.set_real_cordinates(r, theta)
+                print(f'the leptop r is {laptop.r} and the angle is {laptop.theta}')
                 #check if we are at front
                 laptop.set_is_front(detect_front(img[:, x1_rect:x2_rect]))
 

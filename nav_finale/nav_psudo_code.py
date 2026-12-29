@@ -7,18 +7,17 @@ import time
 import sys
 import math
 import cv2
-
+import accurate_moving
 import Laptop
 import detect_angle
-import laptop_angles
+#import laptop_angles
 #from sagi import square_detection
 import move_matal
 from nav_2_psuedo_code import rotate_car_large_angles, Circumvention
-import radar_new
 import radar_new as radar
 #from radar_new import measure, measure_start, measure_stop
-frame_x_size = 1024  # in pixals
-frame_y_size = 768  # not the true numbers
+frame_x_size = 1280  # in pixals
+frame_y_size = 720  # not the true numbers
 safty_range_for_pixals = 20
 dis_angle_vec = []
 safty_distance = 20  # in cm
@@ -30,6 +29,187 @@ car_y_val = 0
 car_angle = 0
 total_num_of_computers = 0  # needs to add this
 
+
+#Change from here
+from ultralytics import YOLO
+import cv2
+import math
+import matplotlib.pyplot as plt
+from detect_angle import *
+import copy
+from Laptop import *
+from accurate_moving import *
+
+
+car=accurate_moving.Vehicle()
+
+
+
+
+
+
+
+list_of_laptop = []
+list_of_last_recent_laptop = []
+new_list_laptop = []
+old_list_laptop = []
+changes = 0
+
+i = 0
+
+edge_x1 = 400
+edge_x2 = 0
+new_edge_x1 = [0, 0]
+new_edge_x2 = [0, 0]
+down_line = 180
+up_line = 20
+
+def initial_list_laptop(img, list_of_laptop, r=0, theta=0):
+    global old_list_laptop, new_list_laptop, old_list_laptop, changes, list_of_last_recent_laptop
+    global edge_x1, edge_x2, new_edge_x1, new_edge_x2, down_line, up_line
+    # start webcam
+    #cap = cv2.VideoCapture("240_cm_135.mp4")
+    #cap.set(3, 640)
+    #cap.set(4, 480)
+
+    # model
+    model = YOLO("yolo26n.pt")
+
+    # object classes
+    classNames = ["laptop"]
+	#gfghfg
+	
+	
+	
+    
+    
+    if True:
+        #success, img = cap.read()
+        results = model(img, stream=True)
+        # coordinates
+        for re in results:
+			
+			
+            boxes = re.boxes
+            for box in boxes:
+                # bounding box
+                cls = int(box.cls[0])
+                if cls == 63 or cls == 72 or cls == 62:
+                    x1, y1, x2, y2 = box.xyxy[0]
+                    x1, y1, x2, y2 = int(x1), int(y1), int(x2), int(y2)  # convert to int values
+
+                    down_line = int(abs(0.2 * (y1 - y2)))
+                    if down_line < 15:
+                        down_line = 15
+
+                    # put box in cam
+                    cv2.rectangle(img, (x1, y1), (x2, y2), (255, 0, 255), 1)  # you are the hashood
+                    detect_angle1 = True
+                    if detect_angle1:
+                        try:
+                            edge_x1, edge_x2 = image_draw_corner_of_computer(img[(y1 - 5):(y1 + down_line), x1:x2],
+                                                                             edge_x1, edge_x2)
+                            # check if it is only noice
+                            if new_edge_x1[0] == edge_x1:
+                                new_edge_x1[1] += 1
+                                if new_edge_x1[1] >= 20:
+                                    edge_x1 = 400
+                                    new_edge_x1[1] = 0
+                            else:
+                                new_edge_x1[0] = edge_x1
+                            if new_edge_x2[0] == edge_x2:
+                                new_edge_x2[1] += 1
+                                if new_edge_x2[1] >= 20:
+                                    edge_x2 = 0
+                                    new_edge_x2[1] = 0
+                            else:
+                                new_edge_x2[0] = edge_x2
+                        except:
+                            edge_x1, edge_x2 = image_draw_corner_of_computer(img[(y1):(y1 + down_line), x1:x2], edge_x1,
+                                                                             edge_x2)
+
+                    center = (int((x1 + x2) / 2), int((y1 + y2) / 2))
+
+
+
+                    #check if the center is the on computer
+                    is_center_of_computer = False
+                    if check_if_pixel_is_black(img[center[1] - 1][center[0] - 1]):
+                        is_center_of_computer = True
+					
+                    # we add a new laptop
+                    if is_it_new_laptop(img,list_of_laptop, center[0], center[1], x1, x2,r, theta) and is_it_new_laptop(img,list_of_last_recent_laptop, center[0], center[1], x1, x2,r, theta) and is_it_new_laptop(img,
+                            new_list_laptop, center[0], center[1], x1, x2, r, theta):
+                        new_list_laptop.append(Laptop(center[0], center[1], x1, x2, img,
+                                                      0,0,detect_front(img[:, x1:x2])))
+                    
+
+
+
+                    else:
+                        print(6767676)
+                        old_list_laptop.append(Laptop(center[0], center[1], x1, x2, img,
+                                                      detect_front(img[:, x1:x2])))
+
+                    cv2.circle(img, center=(int((x1 + x2) / 2), int((y1 + y2) / 2)), radius=3, color=(0, 255, 0),
+                               thickness=4)
+
+                    # confidence
+                    confidence = math.ceil((box.conf[0] * 100)) / 100
+
+                    print("Confidence --->", confidence)
+                    # class name
+                    # object details
+                    org = [x1, y1]
+                    font = cv2.FONT_HERSHEY_SIMPLEX
+                    fontScale = 1
+                    color = (255, 0, 0)
+                    thickness = 2
+
+        if len(list_of_last_recent_laptop) == 0:
+            changes = 6
+
+        if changes > -1:
+            list_of_last_recent_laptop = new_list_laptop + old_list_laptop
+            for l in new_list_laptop:
+                list_of_laptop.append(l)
+            new_list_laptop = []
+            old_list_laptop = []
+            changes = 0
+		
+        if len(new_list_laptop) >= 1:
+            changes += 1
+            new_list_laptop = []
+            old_list_laptop = []
+
+        print("number of laptops at room --->", len(list_of_laptop))
+
+        #cv2.imshow('Webcam', img)
+        #if cv2.waitKey(1) == ord('q'):
+         #   break
+
+
+    return list_of_laptop
+
+
+def laptop_angles(img, list_of_laptop, r=0, theta=0):
+    try:
+        list_of_laptop = initial_list_laptop(img, list_of_laptop, r, theta)
+    except:
+        return list_of_laptop
+    return list_of_laptop
+
+
+
+
+
+print(len(list_of_laptop))
+for laptop in list_of_laptop:
+    print(laptop.y_real_cm)
+    print(laptop.is_front)
+
+
+#To here
 
 def take_distance_messurment():
     # take a messurment of the distance using the laser rangefinder
@@ -91,7 +271,7 @@ def go_to_loc(x, y, safe_dis):
     m = (y - car_y_val) / (x - car_x_val)
     theta = np.atan(m) * 180 / np.pi  # might need to use the atan better because
     dis = np.sqrt((x - car_x_val) ** 2 + (y - car_y_val) ** 2)
-    turn_car(theta)
+    turn_cw(theta)
     move(dis - safty)
     return 0
 
@@ -140,33 +320,37 @@ def move_car_to_comper(n, dis_angle_comp_vector):
                     a = 1
                     break
     if a == 0:
-        turn_car(target_comp_angle - car_angle)  # might be minus that
+        turn_cw(target_comp_angle - car_angle)  # might be minus that
         turn_camera(-camera_angle)
         how_much_to_drive = take_distance_messurment()
         move(how_much_to_drive - safty_distance)
         return 0
     if a == 1:
-        turn_car(target_comp_angle - car_angle)  # might be minus that
+        turn_cw(target_comp_angle - car_angle)  # might be minus that
         x_safty = (y + x / m - b) / (m + 1 / m)
         y_safty = x_safty * m + b
         dis_untill_not_safe = np.sqrt((car_x_val - x_safty) ** 2 + (car_y_val - y_safty) ** 2)
         move(
             dis_untill_not_safe - safty_distance)  # might need to be not safe dis i dont know the x and y are the courdinates of the point when the hight meets the line
-        turn_car(90 * np.sign(m * x - y + b))  # might be minus that
+        turn_cw(90 * np.sign(m * x - y + b))  # might be minus that
         move(safty_distance)
-        turn_car(-90 * np.sign(m * x - y + b))  # might be minus that
+        turn_cw(-90 * np.sign(m * x - y + b))  # might be minus that
         move(2 * safty_distance)
-        turn_car(-90 * np.sign(m * x - y + b))  # might be minus that
+        turn_cw(-90 * np.sign(m * x - y + b))  # might be minus that
         move(safty_distance)
-        turn_car(90 * np.sign(m * x - y + b))  # might be minus that
+        turn_cw(90 * np.sign(m * x - y + b))  # might be minus that
 
         move_car_to_comper(n, dis_angle_comp_vector)  # in recursion so that if i see more computers
         return 0
 
 def scan():
-
+	
+	
+	
     # Ilayee addition
     matal_stepper = move_matal.MatalStepper()  # Matal class
+    cv2.namedWindow("kk")
+    
 
     # radar.measure_start(3)  # 0 = Unchanged
     # 1 = Short Range
@@ -181,22 +365,31 @@ def scan():
     r = None
     theta = 0
     list_of_laptop = []
-    cap = cv2.VideoCapture(0)
+    cap = cv2.VideoCapture(2)
     time.sleep(1)
-    cap.set(3, 640)
-    cap.set(4, 480)
+    cap.set(3, 1280)
+    cap.set(4, 720)
     step_count=0
     while True:
 
         # Ilayee
-        r = radar.measure_adaptive()
+        time.sleep(1)
+        r = radar.test_measure()
         if r == None:
             r = 0
         theta = matal_stepper.get_theta()  # Get current theta, initial was 0
         print(f'Dist: {r}, Theta: {theta}')
+
         success, img = cap.read()
-        list_of_laptop = laptop_angles.initial_list_laptop(img, list_of_laptop, r, theta)
-        cv2.imshow(",", img)
+        #time.sleep(0.1)
+        #time.sleep(2)
+        list_of_laptop = initial_list_laptop(img, list_of_laptop, r, theta)
+        #cv2.imshow("kk", img)
+        #time.sleep(3)
+        #.destroyWindow("kk")
+
+        print(f'num of leptops is: {len(list_of_laptop)}')
+        cv2.imshow("kk", img)
         if cv2.waitKey(1) == ord('q'):
             print(list_of_laptop)
         try:
@@ -209,22 +402,25 @@ def scan():
         # move the stepper and after it adapt the theta angle, 0.9 * 6 deg
         matal_stepper.step(4)  # Each step is 0.9 degree
         step_count+=1
-        if theta > 60:
+        if theta > 90:
             break
     # Ilayee
-    matal_stepper.step(-step_count)
-    radar.measure_stop()
+    for i in range(step_count):
+        matal_stepper.step(-4)
+    #radar.measure_stop()
     filter_list_of_laptop = []
     for laptop in list_of_laptop:
         if laptop.r != 0:
             filter_list_of_laptop.append(laptop)
     return filter_list_of_laptop
 
-def move_front(d):
-    """the function advance the laptop d cm"""
-    pass
+def move_front(x):
+    car.move_forward(x)
+    return 0
 
-
+def turn_cw(theta):
+	car.turn(theta)
+	return
 
 def center_of_laptop(img, laptop=0):
     model = YOLO("yolo26n.pt")
@@ -263,19 +459,19 @@ def turn_to_the_middle_of_laptop(laptop, list_of_laptop):
     global num_of_laptop
     ###### put the computer in the middle of the image#####
     if num_of_laptop == 0:
-        turn_car(laptop.theta)
+        turn_cw(laptop.theta)
     else:
         ###### the case that we continue to the next laptop #######
-        turn_car(90)
+        turn_cw(90)
         # we do a trigo calculation to move to the next laptop
         theta_diff = laptop.theta - list_of_laptop[num_of_laptop - 1].theta
         move_front((laptop.r + list_of_laptop[num_of_laptop - 1].r) * np.cos(theta_diff / 2))
         if laptop.r < list_of_laptop[num_of_laptop - 1].r:
-            turn_car(- 90)
+            move.turn_cw(- 90)
             in_front = False
         else:
             in_front = True
-            turn_car(90)
+            move.turn_cw(90)
 
 
 def navigate(laptop, list_of_laptop):
@@ -289,8 +485,8 @@ def navigate(laptop, list_of_laptop):
     if r == None:
         r = 0
     cap = cv2.VideoCapture(0)
-    cap.set(3, 640)
-    cap.set(4, 480)
+    cap.set(3, 1280)
+    cap.set(4, 720)
 
     ###### the case that we continue to the next laptop and we need correction #######
     if num_of_laptop > 0:
@@ -366,6 +562,7 @@ if __name__ == '__main__':
     print("num of laptops are:", len(list_of_laptop_real))
 
     ####################navigate to each laptop#######################
+    #Laptop1=Laptop.Laptop(0.5, 2,
     for laptop in list_of_laptop_real:
         if navigate(laptop, list_of_laptop_real) != 0:
             break

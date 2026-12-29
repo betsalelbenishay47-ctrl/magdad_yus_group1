@@ -142,13 +142,13 @@ def initial_list_laptop(img, list_of_laptop, r=0, theta=0):
             new_list_laptop = []
             old_list_laptop = []
 
-        print("number of laptops at room --->", len(list_of_last_recent_laptop))
+        print("number of laptops at room --->", len(list_of_laptop))
 
-        cv2.imshow('Webcam', img)
-        #if cv2.waitKey(1) == ord('q'):
-         #   break
+        #cv2.imshow('Webcam', img)
+        if cv2.waitKey(1) == ord('q'):
+            pass
 
-
+    print("number of laptops at room 2 --->", len(list_of_laptop))
     return list_of_laptop
 
 
@@ -156,16 +156,8 @@ def laptop_angles(img, list_of_laptop, r=0, theta=0):
     try:
         list_of_laptop = initial_list_laptop(img, list_of_laptop, r, theta)
     except:
+		print("error1")
         return list_of_laptop
     return list_of_laptop
 
-list_of_laptop = laptop_angles([], list_of_laptop,1, 1)
-
-
-
-
-print(len(list_of_laptop))
-for laptop in list_of_laptop:
-    print(laptop.y_real_cm)
-    print(laptop.is_front)
 
