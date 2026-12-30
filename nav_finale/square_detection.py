@@ -6,7 +6,6 @@ import cv2
 import numpy as np
 from collections import Counter
 import time
-import playsound
 
 # Source - https://stackoverflow.com/q/64969715
 # Posted by Mads, modified by community. See post 'Timeline' for change history
@@ -22,12 +21,18 @@ from transformers import TrOCRProcessor, VisionEncoderDecoderModel
 import operator
 
 def capture_image():
+    vc = cv2.VideoCapture(2)
+    vc.set(3, 1280)
+    vc.set(4, 720)
+    rval, frame = vc.read()
+    rval, frame = vc.read()
+    rval, frame = vc.read()
+    rval, frame = vc.read()
     for i in range (3):
-        vc = cv2.VideoCapture(0)
         rval, frame = vc.read()
-        image_name = "C:\\Users\\TLP\\-\\magdad_yus_group1\\sagi's part\\camera_pic\\" + str(i) + ".jpg"
+        
+        image_name = fr"/home/perry/code/stepper_file/nav_finale/camera_pic/" + str(i) + ".jpg"
         cv2.imwrite(image_name , frame)
-        playsound.playsound(fr"C:\Users\TLP\-\magdad_yus_group1\sagi's part\camera_zLdd1zp.mp3")
         time.sleep(0.5)
 
 
@@ -62,7 +67,7 @@ def remove_color(image, floor_scale=0.92, max_floor_ratio=0.55, target_p98=245.0
 
 def password(image,model,processor):
 
-    start = timeit.timeit()
+    #start = timeit.timeit()
     
     pixel_values = processor(image, return_tensors="pt").pixel_values    
     return_dict = model.generate(pixel_values, output_scores=True, return_dict_in_generate=True, max_length = 20,num_beams=4)    
@@ -70,7 +75,7 @@ def password(image,model,processor):
     generated_text = processor.batch_decode(ids, skip_special_tokens=True)[0]
 
     
-    print("elapsed time:", (timeit.timeit()-start))
+    #print("elapsed time:", (timeit.timeit()-start))
     #confidence = torch.exp(scores[0])
     #print("confidence = " , (confidence))
     print("generated text = " + generated_text)
@@ -153,12 +158,12 @@ def has_note(image, normalize=True):
 import os
 
 
-def run_detection(directory_in_str, model, processor, show_debug=True):
+def run_detection(directory_in_str, model, processor, show_debug=False):
     directory = os.fsencode(directory_in_str)
     passwords = []
 
     for image_path in os.listdir(directory):
-        image_full_path = str(directory_in_str) + str("\\") + str(image_path)[2:-1]
+        image_full_path = str(directory_in_str) + str("/") + str(image_path)[2:-1]
         image = cv2.imread(image_full_path)
         if image is None:
             raise FileNotFoundError(f"Could not find image at {image_full_path}")
@@ -214,14 +219,13 @@ def check_notes(directory_in_str):
 
 
 print("finished imports")
-processor = TrOCRProcessor.from_pretrained(fr"C:\Users\TLP\-\magdad_yus_group1\sagi's part\local_processor")
-model = VisionEncoderDecoderModel.from_pretrained(fr"C:\Users\TLP\-\magdad_yus_group1\sagi's part\local_model")
-directory_in_str = fr"C:\Users\TLP\-\magdad_yus_group1\sagi's part\camera_pic"
+processor = TrOCRProcessor.from_pretrained(fr"/home/perry/code/stepper_file/nav_finale/local_processor")
+model = VisionEncoderDecoderModel.from_pretrained(fr"C:/home/perry/code/stepper_file/nav_finale/local_model")
+directory_in_str = fr"/home/perry/code/stepper_file/nav_finale/camera_pic"
 
 capture_image()
 check_notes(directory_in_str)
-#run_detection(directory_in_str, model, processor)
-time.sleep(10)
+print(run_detection(directory_in_str, model, processor))
 
 #for i in range(3):
-    #os.remove("C:\\Users\\TLP\\-\\magdad_yus_group1\\sagi's part\\camera_pic\\" + str(i) + ".jpg")
+    #os.remove(fr"/home/perry/code/stepper_file/nav_finale/camera_pic/" + str(i) + ".jpg")

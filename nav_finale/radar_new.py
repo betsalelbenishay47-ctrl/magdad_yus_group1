@@ -47,9 +47,9 @@ def measure_adaptive():
 	def read(i, budget, roi_name):
 		dist = tof.get_distance()
 		tof.set_timing_budget(budget)
-		if roi_name = 'wide':
+		if roi_name == 'wide':
 			tof.set_user_roi(wideROI)
-		if roi_name = 'focus':
+		if roi_name == 'focus':
 			tof.set_user_roi(focusROI)
 		ok = dist != -1 and dist != 0
 		problem_description = tof.get_range_status_string()

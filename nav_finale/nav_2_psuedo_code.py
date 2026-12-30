@@ -4,6 +4,10 @@
 import math
 import time
 
+import accurate_moving
+import radar_new as radar
+
+
 THETA = 5
 accumulated_angle = 0
 LAPTOP_LENGTH = 36

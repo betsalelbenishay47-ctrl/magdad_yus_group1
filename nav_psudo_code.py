@@ -190,8 +190,8 @@ if __name__ == '__main__':
     list_of_laptop = []
     cap = cv2.VideoCapture(0)
     time.sleep(1)
-    cap.set(3, 640)
-    cap.set(4, 480)
+    cap.set(3, 1280)
+    cap.set(4, 720)
     while True:
         # Ilayee
         r = measure_adaptive()
@@ -202,9 +202,8 @@ if __name__ == '__main__':
         success, img = cap.read()
 
         
-        time.sleep(2)
-        cv2.imshow(",", img)
-        #list_of_laptop = laptop_angles.initial_list_laptop(img, list_of_laptop, r, theta)
+        #cv2.imshow(",", img)
+        list_of_laptop = laptop_angles.initial_list_laptop(img, list_of_laptop, r, theta)
         #print(list_of_laptop)
         cv2.imshow(",", img)
         if cv2.waitKey(1) == ord('q'):

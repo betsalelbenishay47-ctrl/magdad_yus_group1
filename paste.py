@@ -1,8 +1,9 @@
 import cv2
 
 cv2.namedWindow("po")
-vc = cv2.VideoCapture(0)
-
+vc = cv2.VideoCapture(2)
+#vc.set(3, 640)
+#vc.set(4, 480)
 if vc.isOpened(): # try to get the first frame
     rval, frame = vc.read()
 else:

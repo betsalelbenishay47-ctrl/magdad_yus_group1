@@ -3,6 +3,10 @@ import math
 import copy
 import numpy as np
 import pipeline
+from insert_usb_new import *
+import time
+
+injector = USBStepper()
 
 def mask_black(image):
     image1 = np.copy(image)
@@ -28,7 +32,7 @@ def mask_black(image):
     return mask
 
 def detect_usb_entier(image):
-    image = image[100:330 ,: ]
+    image = image[100:500 ,: ]
     gradient_magnitude = mask_black(image)
 
     contours, _ = cv2.findContours(gradient_magnitude, cv2.RETR_TREE,
@@ -48,8 +52,9 @@ def detect_usb_entier(image):
                                       0.009 * cv2.arcLength(cnt, True), True)
             print(approx)
             for point in approx:
-                if point[0][1] < 120:
+                if point[0][1] < 250:
                     valid = True
+                    print("x")
             for point in approx:
                 if point[0][0] > x_min and valid:
                     x_min = point[0][0]
@@ -68,7 +73,7 @@ def detect_usb_entier(image):
     return x_min, y_min
 
 def detect_high_of_type_c_entier(image):
-    image = image[100:320 ,: ]
+    image = image[100:500 ,: ]
     gradient_magnitude = mask_black(image)
 
     contours, _ = cv2.findContours(gradient_magnitude, cv2.RETR_TREE,
@@ -88,7 +93,7 @@ def detect_high_of_type_c_entier(image):
             approx = cv2.approxPolyDP(cnt,
                                       0.009 * cv2.arcLength(cnt, True), True)
             for point in approx:
-                if point[0][1] < 120:
+                if point[0][1] < 250:
                     valid = True
             for point in approx:
 				
@@ -122,8 +127,10 @@ def distance_between_points_x(point1, point2):
 
 def distance_between_image(image1, image2):
     point1 = detect_usb_entier(image1)
-    point2 = detect_usb_entier(image2)
-    return distance_between_points_x(point1, point2)
+    a = 1.331
+    b = 345.93
+    point2_x = a * detect_high_of_type_c_entier(image1) + b
+    return point1[0] - point2_x
 
 
 # Acynchronous mode example
@@ -159,23 +166,8 @@ def sideways(a):
     
     
    
-    
-image0 = cv2.imread("image0.png")
+ 
 
-import cv2
-import time
-
-cap = cv2.VideoCapture(0)
-time.sleep(1)
-ret,frame = cap.read()
-	#if cv2.waitKey(1) & 0xFF == ord('y'):
-#cv2.imshow('img1', frame)
-cv2.imwrite('image1.png', frame)
-cv2.destroyAllWindows()
-		
-cap.release()
-
-image1 = cv2.imread("image1.png", cv2.IMREAD_COLOR|cv2.IMREAD_IGNORE_ORIENTATION)
 
 
 pixel = 616-157
@@ -183,7 +175,7 @@ mm = 6.5
 change_rate = mm/ pixel
 
 def distance_to_move_mm(image1, image2):
-    if detect_usb_entier(image2)[0] > 630:
+    if detect_usb_entier(image1)[0] > 630:
 	    return 4
 	    
     var = distance_between_image(image1, image2)
@@ -191,32 +183,25 @@ def distance_to_move_mm(image1, image2):
     return - change_rate * var
 
 
-x = detect_usb_entier(image1)
-print(x[0], x[1])
-print(detect_high_of_type_c_entier(image1))
-vc = cv2.VideoCapture(0)
-while True:
-    cv2.imshow("po", image1)
-    key = cv2.waitKey(20)
-    if key == 27: # exit on ESC
-        break
 
-"""
-var = distance_to_move_mm(image0, image1)
+cap = cv2.VideoCapture(0)
+time.sleep(1)
+ret,frame = cap.read()
+
+
+
+var = distance_to_move_mm(frame, frame)
 print(var)
 while(abs(var)>=1):
-	print(f'Distance mm: {var}')
-	sideways(var)
-	cap = cv2.VideoCapture(0)
-	time.sleep(1)
-	ret,frame = cap.read()
-	cv2.imwrite('image1.png', frame)
-	cv2.destroyAllWindows()
-	cap.release()
-	image1 = cv2.imread("image1.png", cv2.IMREAD_COLOR|cv2.IMREAD_IGNORE_ORIENTATION)
-	var=distance_to_move_mm(image0, image1)
-	sideways(var)
-"""
-pipeline.function_that_do_anything()
+    print(f'Distance mm: {var}')
+    sideways(var)
+    time.sleep(1)
+    ret,frame = cap.read()
+    time.sleep(1)
+    cv2.imshow(",",frame)
+    var=distance_to_move_mm(frame, frame)
+    sideways(var)
+cap.release()
+injector.insert()
 
 
