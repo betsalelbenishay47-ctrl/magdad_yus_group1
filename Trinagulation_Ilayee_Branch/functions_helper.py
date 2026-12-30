@@ -5,7 +5,7 @@ import sys
 import numpy as np
 import matplotlib.pyplot as plt
 
-STEPS_PER_ITER = 5
+STEPS_PER_ITER = 1
 ANGLE_PER_STEP = 0.9
 MEASURES_PER_MEASURE = 3
 ACCPETABLE_NONES = 2
