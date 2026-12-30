@@ -12,6 +12,7 @@ import time
 # Retrieved 2026-10-28, License - CC BY-SA 4.0
 
 from transformers import TrOCRProcessor, VisionEncoderDecoderModel
+import move_matal
 # Source - https://stackoverflow.com/a/35967816
 # Posted by MSeifert, modified by community. See post 'Timeline' for change history
 # Retrieved 2026-10-29, License - CC BY-SA 3.0
@@ -28,11 +29,13 @@ def capture_image():
     rval, frame = vc.read()
     rval, frame = vc.read()
     rval, frame = vc.read()
-    for i in range (3):
+    for i in range (2):
         rval, frame = vc.read()
-        
+
         image_name = fr"/home/perry/code/stepper_file/nav_finale/camera_pic/" + str(i) + ".jpg"
         cv2.imwrite(image_name , frame)
+        matal_stepper = move_matal.MatalStepper()
+        matal_stepper.step(2)
         time.sleep(0.5)
 
 

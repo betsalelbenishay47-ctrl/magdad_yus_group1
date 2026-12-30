@@ -39,7 +39,8 @@ from detect_angle import *
 import copy
 from Laptop import *
 from accurate_moving import *
-
+from calibrate_usb import *
+import square_detection
 
 car=accurate_moving.Vehicle()
 
@@ -124,7 +125,7 @@ def initial_list_laptop(img, list_of_laptop, r=0, theta=0):
 
     # object classes
     classNames = ["laptop"]
-	#gfghfg
+    #gfghfg
 	
 	
 	
@@ -390,6 +391,10 @@ def move_car_to_comper(n, dis_angle_comp_vector):
         move_car_to_comper(n, dis_angle_comp_vector)  # in recursion so that if i see more computers
         return 0
 
+##########################################################################
+################################# scan ###################################
+##########################################################################
+
 def scan():
 	
 	
@@ -461,6 +466,12 @@ def scan():
             filter_list_of_laptop.append(laptop)
     return filter_list_of_laptop
 
+############################################################################
+############################################################################
+############################################################################
+
+
+########################## center of laptop ################################
 
 def center_of_laptop(img, laptop=0):
     model = YOLO("yolo26n.pt")
@@ -494,7 +505,7 @@ def center_of_laptop(img, laptop=0):
         distance_from_center = abs(center[0] - len(img[0]) / 2)
         if distance_from_center < min_dis:
             min_center = center
-    return -(center[0] - len(img[0]) / 2)
+    return -(min_center[0] - len(img[0]) / 2)
 
 num_of_laptop = 0
 
@@ -516,7 +527,9 @@ def turn_to_the_middle_of_laptop(laptop, list_of_laptop):
             in_front = True
             turn_cw(90)
 
-
+##############################################################################################
+################################# navigate ###################################################
+##############################################################################################
 def navigate(laptop, list_of_laptop):
     global num_of_laptop
     in_front = True
@@ -574,17 +587,12 @@ def navigate(laptop, list_of_laptop):
 
     #now we are face to the back of laptop, we need to search the code:
     ############## search the password ############
+    matal_stepper = move_matal.MatalStepper()
     directory_in_str = square_detection.FILE
     #we create a group of password photo
     square_detection.capture_image()
-    move_front(5)
-    square_detection.capture_image()
-    move_front(-10)
-    square_detection.capture_image()
-    matal_stepper.step(2)
-    square_detection.capture_image()
     matal_stepper.step(-2)
-    square_detection.capture_image()
+
 
 
     if square_detection.check_notes(directory_in_str):
@@ -594,7 +602,10 @@ def navigate(laptop, list_of_laptop):
         return 0
 
     
-
+def the_function_that_we_dont_need():
+    print("we are loser but not like tsevet phink")
+    print("everybody hate tsevet phink")
+    print("despite this fact, it's our responsability")
 
 
 
@@ -602,14 +613,35 @@ def navigate(laptop, list_of_laptop):
 
 
 if __name__ == '__main__':
+
     ####################first section - scan ##########################
+
     list_of_laptop_real = scan()
     print("num of laptops are:", len(list_of_laptop_real))
 
-    ####################navigate to each laptop#######################
-    #Laptop1=Laptop.Laptop(0.5, 2,
+    ####################navigate to each laptop######################
     for laptop in list_of_laptop_real:
         password = navigate(laptop, list_of_laptop_real) 
         if password != 0:
             break
+
     #################### move near to computer########################
+
+
+
+    #################### enter the USB to laptop #####################
+
+    usb_in = calibrate_usb()
+    i = 0
+    while not usb_in:
+        i += 1
+        move_front(-2)
+        # call to function that Itai did. to precise the position
+        usb_in = calibrate_usb()
+        if i > 10:
+            the_function_that_we_dont_need()
+            break
+
+    ###### now cyber (cyber) for the laptop and sending th file ########
+
+
