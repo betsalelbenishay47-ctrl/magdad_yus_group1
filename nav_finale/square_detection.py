@@ -20,7 +20,7 @@ import move_matal
 
 
 import operator
-
+matal_stepper = move_matal.MatalStepper()
 def capture_image():
     vc = cv2.VideoCapture(2)
     vc.set(3, 1280)
@@ -34,7 +34,6 @@ def capture_image():
 
         image_name = fr"/home/perry/code/stepper_file/nav_finale/camera_pic/" + str(i) + ".jpg"
         cv2.imwrite(image_name , frame)
-        matal_stepper = move_matal.MatalStepper()
         matal_stepper.step(2)
         time.sleep(0.5)
 
@@ -226,9 +225,9 @@ processor = TrOCRProcessor.from_pretrained(fr"/home/perry/code/stepper_file/nav_
 model = VisionEncoderDecoderModel.from_pretrained(fr"C:/home/perry/code/stepper_file/nav_finale/local_model")
 directory_in_str = fr"/home/perry/code/stepper_file/nav_finale/camera_pic"
 
-capture_image()
-check_notes(directory_in_str)
-print(run_detection(directory_in_str, model, processor))
+#capture_image()
+#check_notes(directory_in_str)
+#print(run_detection(directory_in_str, model, processor))
 
-#for i in range(3):
+#for i in range(2):
     #os.remove(fr"/home/perry/code/stepper_file/nav_finale/camera_pic/" + str(i) + ".jpg")

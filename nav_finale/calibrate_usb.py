@@ -2,7 +2,7 @@ import cv2
 import math
 import copy
 import numpy as np
-import pipeline
+#import pipeline
 from insert_usb_new import *
 import time
 
@@ -176,7 +176,7 @@ change_rate = mm/ pixel
 
 def distance_to_move_mm(image1, image2):
     if detect_usb_entier(image1)[0] > 630:
-	    return 4
+        return 4
 	    
     var = distance_between_image(image1, image2)
     print(f'Distance raw: {var}')
