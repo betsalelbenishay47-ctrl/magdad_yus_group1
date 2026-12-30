@@ -169,39 +169,42 @@ def sideways(a):
  
 
 
-
 pixel = 616-157
 mm = 6.5
 change_rate = mm/ pixel
 
+
 def distance_to_move_mm(image1, image2):
+    global change_rate
     if detect_usb_entier(image1)[0] > 630:
-	    return 4
+         return 4
 	    
     var = distance_between_image(image1, image2)
-    print(f'Distance raw: {var}')
+    print(f'Distance at pixel: {var}')
     return - change_rate * var
 
 
-
-cap = cv2.VideoCapture(0)
-time.sleep(1)
-ret,frame = cap.read()
-
-
-
-var = distance_to_move_mm(frame, frame)
-print(var)
-while(abs(var)>=1):
-    print(f'Distance mm: {var}')
-    sideways(var)
+def calibrate_usb():
+    cap = cv2.VideoCapture(0)
     time.sleep(1)
     ret,frame = cap.read()
-    time.sleep(1)
-    cv2.imshow(",",frame)
-    var=distance_to_move_mm(frame, frame)
-    sideways(var)
-cap.release()
-injector.insert()
+    position_x = 0
+
+
+    var = distance_to_move_mm(frame, frame)
+    print(var)
+    while(abs(var)>=1):
+        ret,frame = cap.read()
+        time.sleep(1)
+        var=distance_to_move_mm(frame, frame)
+        cv2.imshow(",",frame)
+        sideways(var)
+        print(f'Distance mm: {var}')
+        position_x += var
+        if abs(position_x):
+            print("error out of the range!!!")
+            sideways(-position_x)
+    cap.release()
+    injector.insert()
 
 
