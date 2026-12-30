@@ -201,10 +201,12 @@ def calibrate_usb():
         sideways(var)
         print(f'Distance mm: {var}')
         position_x += var
-        if abs(position_x):
+        if abs(position_x) > 2:
             print("error out of the range!!!")
             sideways(-position_x)
+            return False
     cap.release()
     injector.insert()
+    return True
 
 
