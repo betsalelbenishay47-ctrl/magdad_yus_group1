@@ -15,6 +15,7 @@ D=12
 BUFFER = 5
 
 from accurate_moving import *
+import accurate_moving
 
 car=accurate_moving.Vehicle()
 
@@ -36,6 +37,7 @@ def go_to_insertion_side_from_back(x, y):
 
 def main():
     x,y = get_x_y_perry()
+    print(f'coordiantes of comp ({x},{y})')
     go_to_insertion_side_from_back(x, y)
 
 

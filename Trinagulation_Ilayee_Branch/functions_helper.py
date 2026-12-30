@@ -12,6 +12,7 @@ ACCPETABLE_NONES = 2
 
 matal_stepper = MatalStepper()
 step = matal_stepper.step
+matal_move_angle = matal_stepper.move_angle
 get_motor_delay = matal_stepper.get_motor_delay
 
 
@@ -22,7 +23,7 @@ def my_measure():
 	dists = []
 	dists_status = []
 	for i in range(MEASURES_PER_MEASURE):
-		dists.append(measure_focus_adaptive_replace_w_150())
+		dists.append(measure_adaptive())
 		dists_status.append(get_range_status_string())
 	
 	print(f'dists: {dists}')
@@ -38,30 +39,6 @@ def my_measure():
 		return (sum(ls)/len(ls))
 	if dists_cnt > ACCPETABLE_NONES:
 		return None
-
-def find_min_across_theta(theta):
-	# finds the minimum distance from the matal
-	# when moving the stepper theta,
-	# returnes to it's place once finished measuring
-	counter = 0
-	steps = 0
-	dists_glo = []
-	measure_start()
-	gamemode(0)
-	while counter < theta:
-		step(STEPS_PER_ITER)
-		steps += STEPS_PER_ITER
-		cur_dist = my_measure()
-		
-		counter += ANGLE_PER_STEP * STEPS_PER_ITER
-		time.sleep(get_motor_delay())
-		dists_glo.append(cur_dist)
-		#print(f'Current Angle: {counter}, Current Dist: {cur_dist}, List of Dists: {lst}')
-		print(f'Current Angle: {counter}, Current Dist: {cur_dist}, Status: {get_range_status_string()}:')
-		
-	step(-steps)
-	measure_stop()
-	return min(dists_glo)
 	
 def find_first_and_last_theta(theta):
 	# NOT UPDATED AND NOT WORKING
@@ -84,7 +61,7 @@ def find_first_and_last_theta(theta):
 		
 	return ini_dist, end_dist
 	
-def find_jumps_edges_background(theta):	
+def find_min_and_edges(theta):	
 	# finds the distance from the edges.
 	global STEPS_PER_ITER
 	counter = 0
@@ -93,6 +70,10 @@ def find_jumps_edges_background(theta):
 	angles = []
 	measure_start()
 	downsize = False
+	
+	# setting the angles to be more left of the computer, beyond any edges
+	matal_move_angle(-theta / 2)
+	# now scanning from left of the computer
 	while counter < theta:
 		step(STEPS_PER_ITER)
 		cur_dist = my_measure()
@@ -107,16 +88,22 @@ def find_jumps_edges_background(theta):
 		steps += STEPS_PER_ITER
 		counter += ANGLE_PER_STEP * STEPS_PER_ITER
 		print(f'Current Angle: {counter}, Current Dist: {cur_dist}')
-	step(-steps)
+	
+	# return to originl position
+	matal_move_angle(-theta / 2)
 	
 	measure_stop()
-	
-	# Need to reverse list if we get left to right
-	ls = [dist for dist in dists if dist is not None]
-	return find_jumps_edges_background_method(ls)
+	zipped = [(angle, dist) for angle, dist in zip(angles, dists) if dist is not None]
+	new_angles=[]
+	new_dists=[]
+	for i in zipped:
+		new_angles.append(i[0])
+		new_dists.append(i[1])
 
-	
-def find_jumps_edges_background_method(lst):
+	ld, rd = find_jumps_edges_background_method(new_dists, new_angles)
+	return 	ld, rd, min(new_dists)
+
+def find_jumps_edges_background_method(dist_lst, angle_lst):
 	def distance_from_edges(r, angles):
 		N = len(r)
 		#gaurd_cells = 1
@@ -168,9 +155,9 @@ def find_jumps_edges_background_method(lst):
 			return True
 		return False
 		
-	ldi, rdi = distance_from_edges(lst)
-	print(lst)
-	return lst[ldi], lst[rdi]	
+	ld, rd, ldi, rdi = distance_from_edges(dist_lst, angle_lst)
+	print(f'Left distance:{ld}, Right Distance:{rd}')
+	return ldi, rdi	
 		
 		
 	
