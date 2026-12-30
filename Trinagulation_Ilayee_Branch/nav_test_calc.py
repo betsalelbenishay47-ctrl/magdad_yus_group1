@@ -312,7 +312,7 @@ for i in zipped:
 	new_dists.append(i[1]+3)
 
 ldi, rdi = find_jumps_edges_background_method(new_dists, new_angles)
-left_edge_dist, right_edge_dist = 37.7, new_dists[rdi]
+left_edge_dist, right_edge_dist = new_dists[ldi], new_dists[rdi]
 y = min(new_dists) + 3
 
 y = -y
