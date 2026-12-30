@@ -85,6 +85,13 @@ class Vehicle:
     def turn_left_angle(self, degrees):
         self._run_for("left", time_for("left", degrees))
 
+    def turn_cw(self, theta):
+        """Turn clockwise by `theta` degrees (negative = anticlockwise)."""
+        if theta >= 0:
+            self.turn_right_angle(theta)
+        else:
+            self.turn_left_angle(-theta)
+
     def _run_for(self, direction, seconds):
         command = self.map_key_to_command(direction)
         try:

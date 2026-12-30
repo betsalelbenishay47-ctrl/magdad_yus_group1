@@ -14,7 +14,6 @@ L_WANTED = 10
 D=12
 BUFFER = 5
 
-from accurate_moving import *
 import accurate_moving
 
 car=accurate_moving.Vehicle()
@@ -25,13 +24,13 @@ COMP_LENGTH = 35.5
 ANTICLOCKWISE_RIGHT_ANGLE = -90
 
 def go_to_insertion_side_from_back(x, y):
-    car.move_forward(L/2 - x + DIST_X)
+    car.forward_distance(COMP_LENGTH/2 - x + DIST_X)
     car.turn_cw(ANTICLOCKWISE_RIGHT_ANGLE)
 
-    car.move_back(abs(y) + DIST_Y)
+    car.backward_distance(abs(y) + DIST_Y)
     car.turn_cw(ANTICLOCKWISE_RIGHT_ANGLE)
 
-    car.move_back(BUFFER + DIST_X)
+    car.backward_distance(BUFFER + DIST_X)
 
     print("going to insertion side - COMPLETE")
 
@@ -46,14 +45,14 @@ def main():
     l=math.sqrt(r_min*r_min-D^2)
 
     # moving backwards
-    car.move_forward(-BACK_DISTANCE)
+    car.forward_distance(-BACK_DISTANCE)
     diff_l = l-L_WANTED
 
     # rotating theta degrees and moving back forward
     theta = math.atan2(diff_l, D)
     car.turn_cw(theta)
     s = math.sqrt(BACK_DISTANCE*BACK_DISTANCE+diff_l*diff_l) + BUFFER
-    car.move_forward(s)
+    car.forward_distance(s)
 
     #Checking that we are in teh inserting zone:
     r_min = functions_helper.find_min_across_theta(180)
