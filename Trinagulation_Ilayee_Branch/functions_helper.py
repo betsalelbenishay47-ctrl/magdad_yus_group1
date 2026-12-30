@@ -90,11 +90,13 @@ def find_jumps_edges_background(theta):
 	counter = 0
 	steps = 0
 	dists = []
+	angles = []
 	measure_start()
 	downsize = False
 	while counter < theta:
 		step(STEPS_PER_ITER)
 		cur_dist = my_measure()
+		angles.append(counter)
 		dists.append(cur_dist)
 		#if cur_dist is None and downsize is False:
 		#	STEPS_PER_ITER /= 5
@@ -115,49 +117,62 @@ def find_jumps_edges_background(theta):
 
 	
 def find_jumps_edges_background_method(lst):
-	def distance_from_edges(r):
+	def distance_from_edges(r, angles):
 		N = len(r)
-		gaurd_cells = 2
-		data_cells = 2
+		#gaurd_cells = 1
+		#data_cells = 2
 		detect_factor = 2
 		theta_zero = np.argmin(r)
 		left_detection_index = 0
-		right_detection_index = 0
-		for i in range(theta_zero):
-			if cfar(r, i, gaurd_cells, data_cells, theta_zero, detect_factor):
-				left_detection_index = i
-		for i in range(theta_zero, N-1, -1):
-			if cfar(r, i, gaurd_cells, data_cells, theta_zero, detect_factor):
-				right_detection_index_detection_index = i
-				
-				
-		return left_detection_index, right_detection_index
+		right_detection_index = N-1
 
-	def cfar(r, i, gaurd_cells, data_cells, theta_zero, detect_factor):
-		sum = 0
-		if i<theta_zero:
-			for k in range(data_cells):
-			   sum += r[i+gaurd_cells+k]
-			ref = sum/data_cells
-			if r[i]>detect_factor*ref:
-				return True
-			else:
-				return False
-		if i>theta_zero:
-			for k in range(data_cells):
-			   sum += r[i-gaurd_cells-k]
-			ref = sum/data_cellsx
-			if r[i]>detect_factor*ref:
-				return True
-			else:
-				return False
+		for i in range(theta_zero):
+			if detect_big_change(r, angles, i, theta_zero, detect_factor):
+				left_detection_index = i+1
+		for i in range(theta_zero, N-1):
+			print(i)
+			#print(theta_zero)
+			if detect_big_change(r, angles, i, theta_zero, detect_factor):
+				right_detection_index = i-1
+				return r[left_detection_index], r[right_detection_index], left_detection_index, right_detection_index
+
+		if left_detection_index == 0:
+			for i in range(theta_zero):
+				if r[i]<40:
+					left_detection_index = i
+					i=N
+
+		if right_detection_index == N-1:
+			for i in range(theta_zero, N-1):
+				if r[i]<40:
+					right_detection_index = i
+					print(i)
+					i=N
+
+		return r[left_detection_index], r[right_detection_index], left_detection_index, right_detection_index
+
+	def detect_big_change(r, angles, i, theta_zero, detect_factor):
+		delta_angle = abs(angles[theta_zero] - angles[theta_zero - 1])
+		if i <= (theta_zero-2):
+			diff = (r[i]-r[i+1])
+			ref = (r[i+1]-r[i+2])
+
+		elif i >= (theta_zero+2):
+			diff = (r[i] - r[i-1])
+			ref = (r[i-1] - r[i-2])
+
+		else:
+			return False
+		if (abs(diff) > abs(detect_factor * ref)) and (abs(ref)>2) and (diff*ref>0) and (diff/delta_angle>2):
+			print(diff)
+			return True
 		return False
 		
 	ldi, rdi = distance_from_edges(lst)
 	print(lst)
 	return lst[ldi], lst[rdi]	
-	
-	
+		
+		
 	
 def test_cfar():
 	# all the measurement from different places, left edge dist, and right edge dist and min dist are in the telegram.
