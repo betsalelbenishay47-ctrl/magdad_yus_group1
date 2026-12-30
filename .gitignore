@@ -4,3 +4,21 @@ __pycache__/
 .vscode/
 local_model/
 local_processor/
+
+# Python
+
+# Editor swap files
+*.swp
+*.swo
+
+# YOLO prediction outputs
+runs/
+
+# Large ML model files (reinstall via model_installer.py; also ignored on main)
+*.safetensors
+# Malformed Windows-path directory created by accident
+nav_finale/C:/
+
+# OS / scratch
+.DS_Store
+unsaved stuff/
