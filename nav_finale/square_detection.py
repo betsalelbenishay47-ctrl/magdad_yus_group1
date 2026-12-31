@@ -7,6 +7,8 @@ import time
 from collections import Counter
 import cv2
 import numpy as np
+import move_matal
+matal_stepper = move_matal.MatalStepper()
 
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 FILE = os.path.join(BASE_DIR, "camera_pic")
@@ -26,7 +28,6 @@ def load_ocr(
 
 
 def capture_image(output_dir=FILE):
-    import move_matal
 
     os.makedirs(output_dir, exist_ok=True)
     vc = cv2.VideoCapture(2)
@@ -41,7 +42,6 @@ def capture_image(output_dir=FILE):
             if rval:
                 image_name = os.path.join(output_dir, f"{i}.jpg")
                 cv2.imwrite(image_name, frame)
-            matal_stepper = move_matal.MatalStepper()
             matal_stepper.step(2)
             time.sleep(0.5)
     finally:

@@ -9,9 +9,6 @@ import math
 import cv2
 import accurate_moving
 import Laptop
-import detect_angle
-import move_matal
-from nav_2_psuedo_code import rotate_car_large_angles, Circumvention
 import radar_new as radar
 #Change from here
 from ultralytics import YOLO

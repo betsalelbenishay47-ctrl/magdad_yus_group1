@@ -1,5 +1,55 @@
 from scanscan import *
-car=accurate_moving.Vehicle()
+import square_detection
+import driving
+
+car=driving.Vehicle()
+############## Nav psudo code 2 - START #####################################
+
+
+NUM_OF_STEPS = 8
+accumulated_angle = 0
+LAPTOP_LENGTH = 36
+LAPTOP_WIDTH = 25
+LENGTITUDE_GAP = 10
+RIGHT_ANGLE = 90
+
+def calculate_car_screen_angle(L1, L2, theta):
+    global accumulated_angle
+    accumulated_angle += theta
+    print('calculate_car_screen_angle')
+    L3 = math.sqrt(L1**2 + L2**2 - 2 * L1 * L2 * math.cos(theta))
+    if L3 == 0:
+        return 0
+    alpha = math.asin(L2/L3 * math.sin(theta))
+    return alpha
+
+def Circumvention():
+    # measuring L1
+    L1 = radar.test_measure()()
+    # rotate angle THETA with the matal
+    matal_stepper.step(NUM_OF_STEPS) #each step is 0.8 -> 7.2 degrees
+    # measuring L2
+    L2 = radar.test_measure()()
+    car_screen_angle = calculate_car_screen_angle(L1, L2, accumulated_angle)
+
+    turn_cw(RIGHT_ANGLE)
+    distance = L1
+
+    #turn_cw(car_screen_angle)
+    move_front(LAPTOP_LENGTH / 2 + 2*LENGTITUDE_GAP)
+
+    turn_cw(-RIGHT_ANGLE)
+    move_front(2*LAPTOP_WIDTH+LENGTITUDE_GAP)
+
+    turn_cw( -RIGHT_ANGLE)
+    move_front(LAPTOP_LENGTH / 2 + LENGTITUDE_GAP)
+
+
+
+############## Nav psudo code 2 - END #####################################
+
+
+
 
 def move_front(x):
     car.move_forward(x)
