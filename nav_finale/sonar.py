@@ -9,7 +9,7 @@ for frame_info in inspect.stack():
         break
 
 trig = 21
-echo = 16
+echo = 0
 
 def measure():
     GPIO.setmode(GPIO.BCM)
