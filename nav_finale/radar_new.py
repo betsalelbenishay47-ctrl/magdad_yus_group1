@@ -61,7 +61,8 @@ def measure_adaptive():
 		if problem_description == 'Signal FaiL' or problem_code == 2 or problem_description == 'No Update' or problem_code == 7:
 			measure_stop()
 			tof.close()
-			time.sleep(0.02)
+			print('Matal Rebooted')
+			time.sleep(0.01)
 			tof.open()
 			measure_start()
 		
@@ -69,9 +70,9 @@ def measure_adaptive():
 	
 	dist = read(1, 43000, 'focus')
 	if dist == -1 or dist == 0:
-		dist = read(1, 200000, 'wide')
+		dist = read(2, 43000, 'wide')
 	if dist == -1 or dist == 0:
-		dist = read(1, 43000, 'wide')
+		dist = read(3, 200000, 'wide')
 		
 	# return to the default setting
 	tof.set_timing_budget(43000)
@@ -110,7 +111,7 @@ def get_range_status_string():
 	
 	
 #measure_start()
-test_measure()
+#test_measure()
 #measure_stop()
 	
 	

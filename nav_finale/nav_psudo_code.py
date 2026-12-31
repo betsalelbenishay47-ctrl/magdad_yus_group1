@@ -1,5 +1,4 @@
 from operator import truediv
-from operator import truediv
 
 import numpy as np
 
@@ -8,7 +7,8 @@ import time
 import sys
 import math
 import cv2
-import accurate_moving
+#import accurate_moving
+import driving
 import Laptop
 import detect_angle
 #import laptop_angles
@@ -44,12 +44,6 @@ from accurate_moving import *
 
 car=accurate_moving.Vehicle()
 
-
-
-
-
-
-
 list_of_laptop = []
 list_of_last_recent_laptop = []
 new_list_laptop = []
@@ -65,53 +59,6 @@ new_edge_x2 = [0, 0]
 down_line = 180
 up_line = 20
 
-############## Nav psudo code 2 - START #####################################
-
-
-NUM_OF_STEPS = 8
-accumulated_angle = 0
-LAPTOP_LENGTH = 36
-LAPTOP_WIDTH = 25
-LENGTITUDE_GAP = 10
-RIGHT_ANGLE = 90
-
-def calculate_car_screen_angle(L1, L2, theta):
-    global accumulated_angle
-    accumulated_angle += theta
-    print('calculate_car_screen_angle')
-    L3 = math.sqrt(L1**2 + L2**2 - 2 * L1 * L2 * math.cos(theta))
-    if L3 == 0:
-        return 0
-    alpha = math.asin(L2/L3 * math.sin(theta))
-    return alpha
-
-def Circumvention():
-    # measuring L1
-    matal_stepper = move_matal.MatalStepper()  # Matal class
-    L1 = take_distance_messurment()
-    # rotate angle THETA with the matal
-    matal_stepper.step(NUM_OF_STEPS) #each step is 0.8 -> 7.2 degrees
-    # measuring L2
-    L2 = take_distance_messurment()
-    car_screen_angle = calculate_car_screen_angle(L1, L2, accumulated_angle)
-
-    turn_cw(RIGHT_ANGLE)
-    distance = L1
-
-    #turn_cw(car_screen_angle)
-    move_front(LAPTOP_LENGTH / 2 + 2*LENGTITUDE_GAP)
-
-    turn_cw(-RIGHT_ANGLE)
-    move_front(2*LAPTOP_WIDTH+LENGTITUDE_GAP)
-
-    turn_cw( -RIGHT_ANGLE)
-    move_front(LAPTOP_LENGTH / 2 + LENGTITUDE_GAP)
-
-
-
-############## Nav psudo code 2 - END #####################################
-
-
 def initial_list_laptop(img, list_of_laptop, r=0, theta=0):
     global old_list_laptop, new_list_laptop, old_list_laptop, changes, list_of_last_recent_laptop
     global edge_x1, edge_x2, new_edge_x1, new_edge_x2, down_line, up_line
@@ -125,7 +72,7 @@ def initial_list_laptop(img, list_of_laptop, r=0, theta=0):
 
     # object classes
     classNames = ["laptop"]
-	#gfghfg
+
 	
 	
 	
@@ -262,24 +209,24 @@ for laptop in list_of_laptop:
 def take_distance_messurment():
     # take a messurment of the distance using the laser rangefinder
     dis = radar.measure_adaptive()
-    if dis == None:
+    if r == None:
         dis = 0
     return dis
 
 
-
-def move_front(x):
-    car.move_forward(x)
-    #car_x_val += x * np.cos(car_angle)
-    #car_y_val += x * np.sin(car_angle)
+def turn_car(angle):
+    # turns the car by angle degrees
+    # need to make sure that turning the car wont change the distance that much, mainly by putting the camera in the stationary point
+    car_angle += angle
     return 0
 
-def turn_cw(theta):
-	car.turn(2*theta)
-	#car_angle += theta  strange behavior when uncommented
 
-	return 0
+def move(x):
+    # drives x cm forward
+    car_x_val += x * np.cos(car_angle)
+    car_y_val += x * np.sin(car_angle)
 
+    return 0
 
 
 def get_computers_mapping():
@@ -450,7 +397,7 @@ def scan():
         # move the stepper and after it adapt the theta angle, 0.9 * 6 deg
         matal_stepper.step(4)  # Each step is 0.9 degree
         step_count+=1
-        if theta > 40:
+        if theta > 90:
             break
     # Ilayee
     for i in range(step_count):
@@ -462,6 +409,13 @@ def scan():
             filter_list_of_laptop.append(laptop)
     return filter_list_of_laptop
 
+def move_front(x):
+    car.move_forward(x)
+    return 0
+
+def turn_cw(theta):
+	car.turn(theta)
+	return
 
 def center_of_laptop(img, laptop=0):
     model = YOLO("yolo26n.pt")
@@ -488,14 +442,11 @@ def center_of_laptop(img, laptop=0):
                 list_of_center.append((int((x1+x2)/2),int((y1+y2)/2)))
     min_dis = 10000
     min_center = (0,0)
-    if len(list_of_center) == 0: 
-        print("error at the search of the center")
-        return 0 
     for center in list_of_center:
-        distance_from_center = abs(center[0] - len(img[0]) / 2)
+        distance_from_center = abs(center[0] - len(img[0]))
         if distance_from_center < min_dis:
             min_center = center
-    return -(center[0] - len(img[0]) / 2)
+    return min_center
 
 num_of_laptop = 0
 
@@ -511,11 +462,11 @@ def turn_to_the_middle_of_laptop(laptop, list_of_laptop):
         theta_diff = laptop.theta - list_of_laptop[num_of_laptop - 1].theta
         move_front((laptop.r + list_of_laptop[num_of_laptop - 1].r) * np.cos(theta_diff / 2))
         if laptop.r < list_of_laptop[num_of_laptop - 1].r:
-            turn_cw(- 90)
+            move.turn_cw(- 90)
             in_front = False
         else:
             in_front = True
-            turn_cw(90)
+            move.turn_cw(90)
 
 
 def navigate(laptop, list_of_laptop):
@@ -525,10 +476,10 @@ def navigate(laptop, list_of_laptop):
     turn_to_the_middle_of_laptop(laptop, list_of_laptop)
 
     ###### move to laptop 60 cm ######
-    r = radar.test_measure()
+    r = radar.measure_adaptive()
     if r == None:
         r = 0
-    cap =  cv2.VideoCapture(2)
+    cap = cv2.VideoCapture(0)
     cap.set(3, 1280)
     cap.set(4, 720)
 
@@ -542,28 +493,26 @@ def navigate(laptop, list_of_laptop):
             move_front(10)
             x, y = center_of_laptop(img, laptop)
             laptop.set_cordinates(x, y)
-            THETA_BY_PIXEL = 1/3
-            turn_cw(THETA_BY_PIXEL * laptop.how_much_angle_move())
+            THETA_BY_PIXEL = 1
+            rotate_car_large_angles(THETA_BY_PIXEL * laptop.how_much_angle_move())
             ###### update r ######
-            r = radar.test_measure()
+            r = radar.measure_adaptive()
             if r == None:
                 r = 0
 
 
-    while r > 60 or r == 0:
+    while r > 60:
         success, img = cap.read()
         if r == 0:
             print("error at the matal - check connection")
-            r = radar.test_measure()
+            move_front(-1)
             continue
         else:
             move_front(10)
-            dis_dif = center_of_laptop(img, laptop)
-            #laptop.set_cordinates(x, y)
-            THETA_BY_PIXEL = - 1/60
-            print(THETA_BY_PIXEL * dis_dif)
-            turn_cw(THETA_BY_PIXEL * dis_dif)
-            r = radar.test_measure()
+            x, y = center_of_laptop(img, laptop)
+            laptop.set_cordinates(x, y)
+            THETA_BY_PIXEL = 1
+            rotate_car_large_angles(THETA_BY_PIXEL * laptop.how_much_angle_move())
     num_of_laptop += 1
     # חסר פה התייחסות מה קורה אם המחשב מלפנים או מאחור מאחור זה פשוט יותר אני חושב שזה תפקיד של ההמשך
     ############### Circumvention #################
@@ -610,7 +559,6 @@ if __name__ == '__main__':
     ####################navigate to each laptop#######################
     #Laptop1=Laptop.Laptop(0.5, 2,
     for laptop in list_of_laptop_real:
-        password = navigate(laptop, list_of_laptop_real) 
-        if password != 0:
+        if navigate(laptop, list_of_laptop_real) != 0:
             break
     #################### move near to computer########################
