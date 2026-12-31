@@ -60,7 +60,6 @@ def remove():
 
 if __name__ == "__main__":
 	# everything here is not implemented
-    ***
     # betalzel code with sideways
     insert()
     
