@@ -53,7 +53,7 @@ def go_to_insertion_side_from_back(x, y):
 
 
 GAP_X = 20
-GAP_Y = 25
+GAP_Y = 15
 
 def go_to_back_from_front(x, y):
     car.forward_distance(COMP_LENGTH/2 - x + GAP_X)
@@ -79,7 +79,7 @@ def brute_force_is_usb():
     CORRECTION_STEP_BACK= 5
     CORRECTION_ANGLE = 5
     CORRECTION_STEP_FORWARD = 30
-    STEP_BACK_IMAGE = 1.5
+    STEP_BACK_IMAGE = 1.7
     
     def take_step_back_and_image():
         # we assume we are exactly at the computer
@@ -123,10 +123,21 @@ def brute_force_is_usb():
         if is_usb==True:
             print('found USB!')
             try:
-                print('move')
+                car.backward_distance(CORRECTION_STEP_BACK)
+                car.turn_left_angle(2)
                 car.slow_forward_distance(CORRECTION_STEP_FORWARD)
             except:
-                print('ok kosmo')
+                print('finished manuver')
+            car.backward_distance(STEP_BACK_IMAGE)
+            # try:
+            #     time.sleep(5)
+            #     print('backward')
+            #     car.backward_distance(2)
+            #     time.sleep(1)
+            # except:
+            #     time.sleep(1)
+            #     print('backward')
+            #     car.backward_distance(2)
             return
         continue
     
@@ -170,7 +181,7 @@ def r_min_calibration():
 
 def nav_front_to_back():
     x,y,delta_theta = functions_helper.go_around(SCAN_THETA)
-    car.turn_angle(-delta_theta + 90)
+    car.turn_angle(delta_theta + 90)
     go_to_back_from_front(x, y)
         
 def main():
@@ -179,9 +190,9 @@ def main():
     #go_to_back_from_front(x, y)
     nav_front_to_back()
 
-    #x,y = functions_helper.find_min_and_edges(SCAN_THETA)
+    x,y = functions_helper.find_min_and_edges(SCAN_THETA)
     #print(f'coordiantes of comp ({x},{y})')
-    #go_to_insertion_side_from_back(x, y)
+    go_to_insertion_side_from_back(x, y)
     
     #r_min_calibration()
     # Brute force fixing position, is usb

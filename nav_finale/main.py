@@ -13,8 +13,8 @@ car_y_val = 0
 car_angle = 0
 total_num_of_computers = 0  # needs to add this
 
+from back_to_start import *
 
-from calibrate_usb import *
 
 
 def the_function_that_we_dont_need():
@@ -44,6 +44,8 @@ if __name__ == '__main__':
         password = navigate(laptop, list_of_laptop_real) 
         if password != 0:
             break
+        else:
+            back_to_the_start()
 
     #################### move near to computer########################
     

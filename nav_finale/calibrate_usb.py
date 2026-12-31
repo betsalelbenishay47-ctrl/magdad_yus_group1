@@ -218,7 +218,7 @@ def calibrate_usb():
 
 def is_usb_c(img):
     dis = detect_high_of_type_c_entier(img)
-    if dis > 90 and dis < 300:
+    if dis > 73 and dis < 300:
         return True
     else:
         return False

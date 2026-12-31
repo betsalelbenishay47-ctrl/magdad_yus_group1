@@ -151,7 +151,7 @@ def go_around(theta):
     # setting the angles to be more left of the computer, beyond any edges
     matal_move_angle(-theta / 2)
     # now scanning from left of the computer
-    while counter < theta:
+    while counter < theta/2:
         step(STEPS_PER_ITER_GO_AROUND)
         cur_dist = measure_lite()
         angles.append(counter)
@@ -180,7 +180,7 @@ def go_around(theta):
     print(new_dists)
     md, mi = min_five(dists)
     print(md, mi)
-    delta_theta = -new_angles[mi] 
+    delta_theta = new_angles[mi] 
     print(new_angles[mi],  delta_theta, "!!!!!!!!!!!!!!!!!!!!!")
     x,y = find_jumps_edges_background_method(new_dists, new_angles)
     return x, y, delta_theta
