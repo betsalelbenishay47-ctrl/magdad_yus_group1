@@ -26,11 +26,11 @@ def calculate_car_screen_angle(L1, L2, theta):
 
 def Circumvention():
     # measuring L1
-    L1 = radar.test_measure()()
+    L1 = measure_adaptive()
     # rotate angle THETA with the matal
     matal_stepper.step(NUM_OF_STEPS) #each step is 0.8 -> 7.2 degrees
     # measuring L2
-    L2 = radar.test_measure()()
+    L2 = measure_adaptive()
     car_screen_angle = calculate_car_screen_angle(L1, L2, accumulated_angle)
 
     turn_cw(RIGHT_ANGLE)
@@ -59,7 +59,7 @@ def move_front(x):
     return 0
 
 def turn_cw(theta):
-    car.turn(2*theta)
+    car.turn(theta)
     #car_angle += theta  strange behavior when uncommented
 
     return 0
@@ -122,7 +122,7 @@ def turn_to_the_middle_of_laptop(laptop, list_of_laptop):
             turn_cw(90)
 
 def move_to_the_laptop(laptop, list_of_laptop):
-    r = radar.test_measure()
+    r = measure_adaptive()
     if r == None:
         r = 0
     cap = cv2.VideoCapture(2)
@@ -142,7 +142,7 @@ def move_to_the_laptop(laptop, list_of_laptop):
             THETA_BY_PIXEL = 1 / 3
             turn_cw(THETA_BY_PIXEL * laptop.how_much_angle_move())
             ###### update r ######
-            r = radar.test_measure()
+            r = measure_adaptive()
             if r == None:
                 r = 0
 
@@ -150,7 +150,7 @@ def move_to_the_laptop(laptop, list_of_laptop):
         success, img = cap.read()
         if r == 0:
             print("error at the matal - check connection")
-            r = radar.test_measure()
+            r = measure_adaptive()
             continue
         else:
             move_front(10)
@@ -159,7 +159,8 @@ def move_to_the_laptop(laptop, list_of_laptop):
             THETA_BY_PIXEL = - 1 / 60
             print(THETA_BY_PIXEL * dis_dif)
             turn_cw(THETA_BY_PIXEL * dis_dif)
-            r = radar.test_measure()
+            r = measure_adaptive()
+        print("dis:", r)
 
 ##############################################################################################
 ################################# navigate ###################################################

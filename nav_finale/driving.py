@@ -282,7 +282,7 @@ class Vehicle:
         if(degrees >= 0):
             self.control("right " + str(degrees))
         else: 
-            self.control("left " + str(degrees))
+            self.control("left " + str(abs(degrees)))
 
 
 

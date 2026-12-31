@@ -9,7 +9,7 @@ EXTRA_MINIMUM_MATAL_BIAS = 3
 
 def get_x_y_perry():
     #left_edge_dist_raw, right_edge_dist_raw, y_raw = functions_helper.find_min_and_edges(SCAN_THETA)
-    left_edge_dist_raw, right_edge_dist_raw, y_raw = 34.4, 	39.4, 22.86
+    left_edge_dist_raw, right_edge_dist_raw, y_raw = 30.4, 	34.4, 22.86
     # that is min_distance in negative because of the axis system
     
     left_edge_dist = left_edge_dist_raw + MATAL_BIAS

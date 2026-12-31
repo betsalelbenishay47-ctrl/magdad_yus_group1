@@ -85,13 +85,6 @@ class Vehicle:
     def turn_left_angle(self, degrees):
         self._run_for("left", time_for("left", degrees))
 
-    def turn_cw(self, theta):
-        """Turn clockwise by `theta` degrees (negative = anticlockwise)."""
-        if theta >= 0:
-            self.turn_right_angle(theta)
-        else:
-            self.turn_left_angle(-theta)
-
     def _run_for(self, direction, seconds):
         command = self.map_key_to_command(direction)
         try:
@@ -126,6 +119,24 @@ class Vehicle:
         print(f"moving {direction} {amount} {unit} ({seconds:.2f} seconds)")
         self._run_for(direction, seconds)
 
+    def move_forward(self, d):
+        if d>0:
+            self.forward_distance(abs(d))
+        if d<0:
+            self.backward_distance(abs(d))
+        return 1
+
+
+    def turn(self, theta):
+        while theta>180:
+            theta=theta-360
+        while theta<-180:
+            theta=theta+360
+   
+        if theta>0:
+            self.turn_right_angle(abs(theta))
+        if theta<0:
+            self.turn_left_angle(abs(theta))
 
 if __name__ == "__main__":
     rpi_vehicle = Vehicle()

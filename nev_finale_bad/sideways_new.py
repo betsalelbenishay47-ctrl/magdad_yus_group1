@@ -8,8 +8,8 @@ from gpiostepper import Stepper
 # 0101
 # 1001
 
-class MatalStepper:
-	def __init__(self, speed = 100, number_of_steps = 32, number_of_steps_per_rot = 400, step_seq = [[1,0,1,0],[0,1,1,0],[0,1,0,1],[1,0,0,1]], pins=[13,6,5,4]):
+class USBStepper:
+	def __init__(self, speed = 100, number_of_steps = 32, number_of_steps_per_rot = 400, step_seq = [[1,0,1,0],[0,1,1,0],[0,1,0,1],[1,0,0,1]], pins=[19, 12, 22, 27]):
 		self.step_motor1 = Stepper(motor_pins=pins, number_of_steps = number_of_steps, step_sequence=step_seq)
 		self.step_motor1.set_speed(speed)
 		self.theta = 0
@@ -30,5 +30,5 @@ class MatalStepper:
 		return self.theta 
 
 if __name__ == '__main__':
-	matal = MatalStepper()
+	matal = USBStepper()
 	matal.step(float(sys.argv[1]))

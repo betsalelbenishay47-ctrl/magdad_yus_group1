@@ -31,7 +31,7 @@ def mask_black(image):
 
 
 def detect_usb_entier(image):
-    image = image[100:500, :]
+    image = image[50:400, :]
     gradient_magnitude = mask_black(image)
 
     contours, _ = cv2.findContours(gradient_magnitude, cv2.RETR_TREE,
@@ -66,7 +66,7 @@ def detect_usb_entier(image):
 
 
 def detect_high_of_type_c_entier(image):
-    image = image[100:500, :]
+    image = image[50:400, :]
     gradient_magnitude = mask_black(image)
 
     contours, _ = cv2.findContours(gradient_magnitude, cv2.RETR_TREE,
@@ -180,6 +180,7 @@ def check():
     print("high:", detect_high_of_type_c_entier(frame))
     print("is", is_usb_c(frame))
     print("x:", detect_usb_entier(frame))
+    cv2.imwrite("8888.png", frame)
     cap.release()
     return True
 
@@ -216,3 +217,5 @@ def is_usb_c(img):
         return True
     else:
         return False
+
+check()

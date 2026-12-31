@@ -73,7 +73,9 @@ def measure_adaptive_0():
 def measure_adaptive():
     dists = [measure_adaptive_0() for i in range(5)]
     new_dists =[dist for dist in dists if dist is not None]
+    new_dists.sort()
     
     if len(new_dists)==0:
         return 100
     return new_dists[len(new_dists)//2]
+   

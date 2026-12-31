@@ -7,9 +7,7 @@ import time
 import sys
 import math
 import cv2
-import accurate_moving
 import Laptop
-import radar_new as radar
 from stepper_call import *
 #Change from here
 from ultralytics import YOLO
@@ -19,10 +17,8 @@ import matplotlib.pyplot as plt
 from detect_angle import *
 import copy
 from Laptop import *
-from accurate_moving import *
 from calibrate_usb import *
-import radar_new
-
+from sonar import *
 list_of_laptop = []
 list_of_last_recent_laptop = []
 new_list_laptop = []
@@ -178,13 +174,12 @@ def scan():
     # 1 = Short Range
     # 2 = Medium Range
     # 3 = Long Range
-    radar.gamemode(0)  # Long range
 
     # step(float(sys.argv[1]))
     N = 120
     delta = 360 // N
     theta = list(range(0, N, delta))
-    r = None
+    r = measure_adaptive()
     theta = 0
     list_of_laptop = []
     cap = cv2.VideoCapture(2)
@@ -196,7 +191,7 @@ def scan():
 
         # Ilayee
         time.sleep(1)
-        r = radar.test_measure()
+        r = measure_adaptive()
         if r == None:
             r = 0
         theta = matal_stepper.get_theta()  # Get current theta, initial was 0
