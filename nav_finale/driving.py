@@ -112,8 +112,8 @@ class Vehicle:
 
     def slow_forward(self):
         print("forward run")
-        self.left_motor.forward(speed=0.7)
-        self.right_motor.forward(speed=0.7)
+        self.left_motor.forward(speed=0.39)
+        self.right_motor.forward(speed=0.39)
 
     def backward(self):
         self.right_motor.backward(speed=0.7)

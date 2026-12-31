@@ -137,6 +137,66 @@ def find_min_and_edges(theta):
 
     return find_jumps_edges_background_method(new_dists, new_angles)
 
+STEPS_PER_ITER_GO_AROUND = 5
+def go_around(theta):
+    # finds the distance from the edges.
+    global STEPS_PER_ITER_GO_AROUND
+    counter = -theta/2
+    steps = 0
+    dists = []
+    angles = []
+    # measure_start()
+    downsize = False
+
+    # setting the angles to be more left of the computer, beyond any edges
+    matal_move_angle(-theta / 2)
+    # now scanning from left of the computer
+    while counter < theta:
+        step(STEPS_PER_ITER_GO_AROUND)
+        cur_dist = measure_lite()
+        angles.append(counter)
+        dists.append(cur_dist)
+        # if cur_dist is None and downsize is False:
+        #	STEPS_PER_ITER /= 5
+        #	downsize = True
+        # if cur_dist is not None and downsize is True:
+        #	STEPS_PER_ITER *= 5
+        #	#downsize = False
+        steps += STEPS_PER_ITER_GO_AROUND
+        counter += ANGLE_PER_STEP * STEPS_PER_ITER_GO_AROUND
+        print(f'Current Angle: {counter}, Current Dist: {cur_dist}')
+
+    # return to originl position
+    matal_move_angle(-theta / 2)
+
+    # measure_stop()
+    zipped = [(angle, dist) for angle, dist in zip(angles, dists) if dist is not None]
+    new_angles = []
+    new_dists = []
+    for i in zipped:
+        new_angles.append(i[0])
+        new_dists.append(i[1])
+    print("go around", new_angles)
+    print(new_dists)
+    md, mi = min_five(dists)
+    print(md, mi)
+    delta_theta = -new_angles[mi] 
+    print(new_angles[mi],  delta_theta, "!!!!!!!!!!!!!!!!!!!!!")
+    x,y = find_jumps_edges_background_method(new_dists, new_angles)
+    return x, y, delta_theta
+
+def min_five(dist_lst):
+        cur = dist_lst[0] + dist_lst[1] + dist_lst[2] + dist_lst[3] + dist_lst[4]
+        min_val = cur
+        min_index = 2
+        for i in range(5, len(dist_lst)):
+            print("c", min_val)
+            cur = cur + dist_lst[i] - dist_lst[i - 5]
+            if cur < min_val:
+                min_val = cur
+                min_index = i - 2
+        return min_val / 5, min_index
+
 
 def find_jumps_edges_background_method(dist_lst, angle_lst):
     def distance_from_edges(r, angles):
@@ -172,18 +232,6 @@ def find_jumps_edges_background_method(dist_lst, angle_lst):
                     i = N
 
         return r[left_detection_index], r[right_detection_index], left_detection_index, right_detection_index
-
-    def min_five(dist_lst):
-        cur = dist_lst[0] + dist_lst[1] + dist_lst[2] + dist_lst[3] + dist_lst[4]
-        min_val = cur
-        min_index = 2
-        for i in range(5, len(dist_lst)):
-            print("c", min_val)
-            cur = cur + dist_lst[i] - dist_lst[i - 5]
-            if cur < min_val:
-                min_val = cur
-                min_index = i - 2
-        return min_val / 5, min_index
 
     def get_x_y(dist_lst, angle_lst):
         L = 35.5

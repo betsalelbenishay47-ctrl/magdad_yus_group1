@@ -31,7 +31,7 @@ def mask_black(image):
 
 
 def detect_usb_entier(image):
-    image = image[50:400, :]
+    image = image[0:400, :]
     gradient_magnitude = mask_black(image)
 
     contours, _ = cv2.findContours(gradient_magnitude, cv2.RETR_TREE,
@@ -48,7 +48,7 @@ def detect_usb_entier(image):
             approx = cv2.approxPolyDP(cnt,
                                       0.009 * cv2.arcLength(cnt, True), True)
             for point in approx:
-                if point[0][1] < 250:
+                if point[0][1] < 150:
                     valid = True
             for point in approx:
                 if point[0][0] > x_min and valid:
@@ -66,7 +66,7 @@ def detect_usb_entier(image):
 
 
 def detect_high_of_type_c_entier(image):
-    image = image[50:400, :]
+    image = image[0:400, :]
     gradient_magnitude = mask_black(image)
 
     contours, _ = cv2.findContours(gradient_magnitude, cv2.RETR_TREE,
@@ -75,6 +75,7 @@ def detect_high_of_type_c_entier(image):
     y_min = 400
     x_max_y = 0
     y_max = 0
+    there_is_countour = False
 
     for cnt in contours:
         area = cv2.contourArea(cnt)
@@ -85,8 +86,9 @@ def detect_high_of_type_c_entier(image):
             approx = cv2.approxPolyDP(cnt,
                                       0.009 * cv2.arcLength(cnt, True), True)
             for point in approx:
-                if point[0][1] < 250:
+                if point[0][1] < 150:
                     valid = True
+                    
             for point in approx:
 
                 if point[0][1] <= y_min and valid:
@@ -99,14 +101,19 @@ def detect_high_of_type_c_entier(image):
                 if point[0][1] >= y_max and valid:
                     x_max_y = point[0][0]
                     y_max = point[0][1]
+                    print(y_max)
 
             if (len(approx) >= 3) and (len(approx) <= 13) and valid:
                 cv2.drawContours(image, [approx], 0, (0, 0, 255), 10)
                 cv2.circle(image, (x_min_y, y_min), radius=3, color=(0, 255, 0), thickness=4)
                 cv2.circle(image, (x_max_y, y_max), radius=3, color=(0, 255, 0), thickness=4)
+                there_is_countour = True
 
     # Display result
-    cv2.imshow(",", image)
+    cv2.imwrite("8888.png", image)
+    print("dis:", y_max - y_min)
+    if not there_is_countour:
+        return 0
     return y_max - y_min
 
 
@@ -177,10 +184,8 @@ def check():
     position_x = 0
     mover = USBStepper_1()
     var_for_mm = 50
-    print("high:", detect_high_of_type_c_entier(frame))
     print("is", is_usb_c(frame))
     print("x:", detect_usb_entier(frame))
-    cv2.imwrite("8888.png", frame)
     cap.release()
     return True
 
@@ -196,7 +201,7 @@ def calibrate_usb():
     var = distance_to_move_mm(frame, frame)
     print(var)
     while (abs(var) >= 1):
-        ret, frame = cap.read()
+        ret, frame = cap.read() 
         time.sleep(1)
         var = distance_to_move_mm(frame, frame)
         mover.step(var * var_for_mm)
@@ -213,7 +218,7 @@ def calibrate_usb():
 
 def is_usb_c(img):
     dis = detect_high_of_type_c_entier(img)
-    if dis > 100:
+    if dis > 90 and dis < 300:
         return True
     else:
         return False

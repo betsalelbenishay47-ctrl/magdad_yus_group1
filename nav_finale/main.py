@@ -17,7 +17,10 @@ total_num_of_computers = 0  # needs to add this
 from calibrate_usb import *
 
 
-
+def the_function_that_we_dont_need():
+    print("we are loser but not like tsevet phink")
+    print("everybody hate tsevet phink")
+    print("despite this fact, it's our responsability")
 
 
 def take_distance_messurment():
@@ -26,21 +29,6 @@ def take_distance_messurment():
     if dis == None:
         dis = 0
     return dis
-
-
-
-
-
-
-
-
-def the_function_that_we_dont_need():
-    print("we are loser but not like tsevet phink")
-    print("everybody hate tsevet phink")
-    print("despite this fact, it's our responsability")
-
-
-
 
 
 
@@ -58,8 +46,8 @@ if __name__ == '__main__':
             break
 
     #################### move near to computer########################
-
-
+    
+    #nav_front_to_back() in nav_pitkit_to_usb and maybe also in functions_helper  
 
     #################### enter the USB to laptop #####################
 
@@ -219,3 +207,6 @@ def move_car_to_comper(n, dis_angle_comp_vector):
         return 0
 
 """
+
+
+

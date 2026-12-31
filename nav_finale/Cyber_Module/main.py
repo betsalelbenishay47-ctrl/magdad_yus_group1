@@ -1,14 +1,14 @@
 import time
 import math
 
-import sideways_new
+#import sideways_new
 
 from hidpi import Keyboard, Mouse
 from hidpi.keyboard_keys import *
 from hidpi.mouse_buttons import *
 
-side_stepper = sideways_new.USBStepper_1()
-insert_stepper = insert_usb_new.USBStepper()
+#side_stepper = sideways_new.USBStepper_1()
+#insert_stepper = insert_usb_new.USBStepper()
 
 
 # This whole method just writes the path into the PC
@@ -61,12 +61,12 @@ def remove():
 if __name__ == "__main__":
 	# everything here is not implemented
     # betalzel code with sideways
-    insert()
+    #insert()
     
     time.sleep(5)
     test_keyboard()
     
-    remove()
+    #remove()
     
     input("Notice the USB really disconnected")
 
