@@ -24,12 +24,19 @@ def measure():
     
     pulse_start = None
     pulse_end = None
+    measure_start = time.time()
 
     while GPIO.input(echo) == 0:
         pulse_start = time.time()
+        if(pulse_start - measure_start > 1.01)
+            return None        
 
+    measure_start = time.time()
     while GPIO.input(echo) == 1:
         pulse_end = time.time()
+        if(pulse_end - measure_start > 1.01)
+            return None   
+
 
     if pulse_start is None or pulse_end is None:
         return None

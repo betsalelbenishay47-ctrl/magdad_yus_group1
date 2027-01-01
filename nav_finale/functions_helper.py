@@ -10,8 +10,8 @@ STEPS_PER_ITER = 5
 ANGLE_PER_STEP = 0.9
 MEASURES_PER_MEASURE = 3
 ACCPETABLE_NONES = 2
-
-matal_stepper = MatalStepper()
+from stepper_call import *
+#matal_stepper = MatalStepper()
 step = matal_stepper.step
 matal_move_angle = matal_stepper.move_angle
 get_motor_delay = matal_stepper.get_motor_delay

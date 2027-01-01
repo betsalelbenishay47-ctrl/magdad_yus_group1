@@ -7,13 +7,12 @@ import math
 
 import matplotlib.pyplot as plt
 
-import functions_helper
+from functions_helper import *
 
 import cv2
 import driving
 import math
 
-car=driving.Vehicle()
 
 BUFFER = 40
 DIST_X = 40
@@ -33,6 +32,7 @@ MATAL_BIAS = 3
 EXTRA_MINIMUM_MATAL_BIAS = 3
 
 def go_to_insertion_side_from_back(x, y):
+	#print("CCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCC", x,y)
     car.forward_distance(COMP_LENGTH/2 - x + DIST_X)
     time.sleep(0.5)
     car.turn_left_angle(100) # just turn left 90 angle
@@ -44,7 +44,7 @@ def go_to_insertion_side_from_back(x, y):
     car.turn_left_angle(100) # just turn left 90 angle
     time.sleep(0.5)
     time.sleep(2)
-
+	
     try: 
         car.forward_distance(BUFFER + DIST_X)
     except:
@@ -56,6 +56,7 @@ GAP_X = 20
 GAP_Y = 15
 
 def go_to_back_from_front(x, y):
+    print("CCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCC", x,y)
     car.forward_distance(COMP_LENGTH/2 - x + GAP_X)
     time.sleep(0.5)
     car.turn_left_angle(100) # just turn left 90 angle
@@ -68,11 +69,8 @@ def go_to_back_from_front(x, y):
     time.sleep(0.5)
     time.sleep(2)
 
-    try: 
-        car.forward_distance(COMP_LENGTH/2 + GAP_X)
-    except:
-         print("going to insertion side - COMPLETE")	
-    print("going to insertion side - COMPLETE")
+    car.forward_distance(COMP_LENGTH/2 + GAP_X)
+    print("going to back side - COMPLETE")
 
 
 def brute_force_is_usb():
@@ -151,7 +149,7 @@ def r_min_calibration():
     SCAN_SPAN = 90
     #getting r_min
     
-    r_min = functions_helper.find_r_min(SCAN_SPAN)
+    r_min = find_r_min(SCAN_SPAN)
     
     # Ilayee needs to give a function to r_min
     l=math.sqrt(r_min*r_min-CONSTANT_BIAS_MATAL**2)
@@ -175,22 +173,22 @@ def r_min_calibration():
         print('finished motion forward')
 
     #Checking that we are in teh inserting zone:
-    #r_min = functions_helper.find_min_across_theta(180)
+    #r_min = find_min_across_theta(180)
     #l = math.sqrt(r_min * r_min - D ^ 2)
 
 
 def nav_front_to_back():
-    x,y,delta_theta = functions_helper.go_around(SCAN_THETA)
+    x,y,delta_theta = go_around(SCAN_THETA)
     car.turn_angle(delta_theta + 90)
     go_to_back_from_front(x, y)
         
 def main():
-    #x,y,delta_theta = functions_helper.go_around(SCAN_THETA)
+    #x,y,delta_theta = go_around(SCAN_THETA)
     #car.turn_angle(delta_theta + 90)
     #go_to_back_from_front(x, y)
     nav_front_to_back()
 
-    x,y = functions_helper.find_min_and_edges(SCAN_THETA)
+    x,y = find_min_and_edges(SCAN_THETA)
     #print(f'coordiantes of comp ({x},{y})')
     go_to_insertion_side_from_back(x, y)
     
